@@ -51,16 +51,19 @@
       window.addEventListener('error', e => { if (e.message) panne(e.message); }); window.addEventListener('unhandledrejection', e => panne((e.reason && e.reason.message) || e.reason));
     }
     ['pointerdown', 'pointermove', 'keydown'].forEach(ev => document.addEventListener(ev, () => { tipp = Date.now(); }, { capture: true, passive: true }));
-    let ruhe = 0, takt = 0, gefragtBei = -1; // „Später“ oder abgebrochen: nach der nächsten Übung oder beim nächsten Besuch noch einmal fragen, bis der Brief verschickt ist
+    let wieder = false, ruhe = 0, takt = 0, gefragtBei = -1; // „Später“ oder abgebrochen: nach der nächsten Übung oder beim nächsten Besuch noch einmal fragen, bis der Brief verschickt ist
     if (CA) setInterval(() => {
       const brett = !!$('#app.station-view'), frei = !brett && !$('.overlay') && !$('.bn-ebene') && !$('#fb');
       if (b && !brett && !$('.bn-ebene')) ende('abgebrochen');
       if (!document.hidden && Date.now() - tipp < 120000 && !$('#fb')) { d.aktiv++; if (b) b.sek++; } // Pausen über zwei Minuten zählen nicht
+      if (!document.hidden) { if (d.zuletzt && Date.now() - d.zuletzt > 1800000) wieder = true; d.zuletzt = Date.now(); } // nach mehr als einer halben Stunde Pause wieder da
       if (++takt % 10 === 0) merk();
       const zk = $('#app .zimmer-kopf'); // Knopf im Zimmer: auch wer früher aufhört, kann jederzeit antworten
       if (zk && !$('#fb-knopf')) { zk.classList.add('filme'); const k = document.createElement('button'); k.type = 'button'; k.id = 'fb-knopf'; k.textContent = '✉ Rückmeldung geben'; k.addEventListener('click', () => { if (!$('.overlay')) oeffne(); }); zk.insertBefore(k, $('#z-lehrkraft')); }
       ruhe = frei && $('#app').children.length ? ruhe + 1 : 0;
       if (ruhe >= 4 && !d.abgegeben && gefragtBei !== d.besuche.length && CA.starsOf('k1-boss') > 0) { gefragtBei = d.besuche.length; einladung(); }
+      // Wiedergekommen, noch keine Rückmeldung, Kapitel nicht fertig: genau einmal im Zimmer nachfragen (ab fünf geschafften Übungen)
+      else if (wieder && ruhe >= 3 && !d.abgegeben && !d.wiederGefragt && $('#app .zimmer') && !CA.starsOf('k1-boss') && CA.KAPITEL[0].stationen.filter(x => CA.starsOf(x.id) > 0).length >= 5) { d.wiederGefragt = 1; merk(); einladung('Schön, dass du wieder da bist! Magst du mir sagen, wie es dir bisher gefällt?', 'winkt'); }
     }, 1000);
     window.addEventListener('pagehide', merk); document.addEventListener('visibilitychange', () => { if (document.hidden) merk(); });
 
@@ -190,9 +193,9 @@
     }
     // Schon drei Plätze vergeben: die drei wackeln kurz, damit das Kind sieht, dass es erst einen wegnehmen muss
     function melde2(G) { G.querySelectorAll('.an').forEach(y => { y.classList.remove('wackel'); void y.offsetWidth; y.classList.add('wackel'); }); }
-    function einladung() {
+    function einladung(satz = 'Du hast das ganze Katzendorf geschafft! Verrätst du mir, wie es dir gefallen hat?', pose = 'jubelt') {
       const o = document.createElement('div'); o.id = 'fb'; o.dataset.seite = 'post';
-      o.innerHTML = `<div class="fb-karte klein" role="dialog" aria-modal="true" aria-label="Einladung zum Fragebogen"><div class="fb-innen mitte"><img class="fb-jubel" src="${kat('jubelt')}" alt="">${sagt('kruemel', 'Krümel', 'Du hast das ganze Katzendorf geschafft! Verrätst du mir, wie es dir gefallen hat?')}<div class="fb-knoepfe"><button type="button" class="fb-btn haupt" data-ja>Ja, gern!</button><button type="button" class="fb-btn" data-nein>Später</button></div></div></div>`;
+      o.innerHTML = `<div class="fb-karte klein" role="dialog" aria-modal="true" aria-label="Einladung zum Fragebogen"><div class="fb-innen mitte"><img class="fb-jubel" src="${kat(pose)}" alt="">${sagt('kruemel', 'Krümel', satz)}<div class="fb-knoepfe"><button type="button" class="fb-btn haupt" data-ja>Ja, gern!</button><button type="button" class="fb-btn" data-nein>Später</button></div></div></div>`;
       o.addEventListener('click', e => { const j = e.target.closest('[data-ja]'); if (!j && !e.target.closest('[data-nein]')) return; o.remove(); if (j) oeffne(); }); document.body.appendChild(o); $('[data-ja]', o).focus();
     }
 
