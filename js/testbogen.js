@@ -52,8 +52,21 @@
     }
     ['pointerdown', 'pointermove', 'keydown'].forEach(ev => document.addEventListener(ev, () => { tipp = Date.now(); }, { capture: true, passive: true }));
     let wieder = false, ruhe = 0, takt = 0, gefragtBei = -1; // „Später“ oder abgebrochen: nach der nächsten Übung oder beim nächsten Besuch noch einmal fragen, bis der Brief verschickt ist
+    const istFrei = () => !$('#app.station-view') && !$('.overlay') && !$('.bn-ebene') && !$('.vorspann') && !$('.vorspann-titel') && !$('#fb');
+    function kapitelFrage() { // true, wenn Krümel gefragt hat
+      if (!CA.starsOf('k1-boss')) return false;
+      if (!d.abgegeben && gefragtBei !== d.besuche.length) { gefragtBei = d.besuche.length; einladung(); return true; }
+      // Brief schon vor der Prüfung abgegeben und jetzt das Kapitel geschafft: genau einmal zum Ergänzen einladen, alle Antworten stehen noch da
+      if (d.abgegeben && d.frueh) { delete d.frueh; merk(); einladung('Jetzt hast du das ganze Katzendorf geschafft! Möchtest du deinen Brief ergänzen?'); return true; }
+      return false;
+    }
+    // „Zurück ins Katzenzimmer“ nach dem Hafenfilm: sofort fragen, sobald das Zimmer zu sehen ist
+    if (CA) document.addEventListener('click', e => {
+      if (!e.target.closest('.vorspann-titel button')) return; let n = 0;
+      const uhr = setInterval(() => { if (++n > 100) return clearInterval(uhr); if (!istFrei() || !$('#app .zimmer')) return; clearInterval(uhr); if (b) ende('abgebrochen'); kapitelFrage(); }, 100);
+    }, true);
     if (CA) setInterval(() => {
-      const brett = !!$('#app.station-view'), frei = !brett && !$('.overlay') && !$('.bn-ebene') && !$('#fb');
+      const brett = !!$('#app.station-view'), frei = istFrei();
       if (b && !brett && !$('.bn-ebene')) ende('abgebrochen');
       if (!document.hidden && Date.now() - tipp < 120000 && !$('#fb')) { d.aktiv++; if (b) b.sek++; } // Pausen über zwei Minuten zählen nicht
       if (!document.hidden) { if (d.zuletzt && Date.now() - d.zuletzt > 1800000) wieder = true; d.zuletzt = Date.now(); } // nach mehr als einer halben Stunde Pause wieder da
@@ -61,11 +74,9 @@
       const zk = $('#app .zimmer-kopf'); // Knopf im Zimmer: auch wer früher aufhört, kann jederzeit antworten
       if (zk && !$('#fb-knopf')) { zk.classList.add('filme'); const k = document.createElement('button'); k.type = 'button'; k.id = 'fb-knopf'; k.textContent = '✉ Rückmeldung geben'; k.addEventListener('click', () => { if (!$('.overlay')) oeffne(); }); zk.insertBefore(k, $('#z-lehrkraft')); }
       ruhe = frei && $('#app').children.length ? ruhe + 1 : 0;
-      if (ruhe >= 4 && !d.abgegeben && gefragtBei !== d.besuche.length && CA.starsOf('k1-boss') > 0) { gefragtBei = d.besuche.length; einladung(); }
-      // Brief schon vor der Prüfung abgegeben und jetzt das Kapitel geschafft: genau einmal zum Ergänzen einladen, alle Antworten stehen noch da
-      else if (ruhe >= 4 && d.abgegeben && d.frueh && CA.starsOf('k1-boss') > 0) { delete d.frueh; merk(); einladung('Jetzt hast du das ganze Katzendorf geschafft! Möchtest du deinen Brief ergänzen?'); }
+      if (ruhe >= 4 && kapitelFrage()) return;
       // Wiedergekommen, noch keine Rückmeldung, Kapitel nicht fertig: genau einmal im Zimmer nachfragen (ab fünf geschafften Übungen)
-      else if (wieder && ruhe >= 3 && !d.abgegeben && !d.wiederGefragt && $('#app .zimmer') && !CA.starsOf('k1-boss') && CA.KAPITEL[0].stationen.filter(x => CA.starsOf(x.id) > 0).length >= 5) { d.wiederGefragt = 1; merk(); einladung('Schön, dass du wieder da bist! Magst du mir sagen, wie es dir bisher gefällt?', 'winkt'); }
+      if (wieder && ruhe >= 3 && !d.abgegeben && !d.wiederGefragt && $('#app .zimmer') && !CA.starsOf('k1-boss') && CA.KAPITEL[0].stationen.filter(x => CA.starsOf(x.id) > 0).length >= 5) { d.wiederGefragt = 1; merk(); einladung('Schön, dass du wieder da bist! Magst du mir sagen, wie es dir bisher gefällt?', 'winkt'); }
     }, 1000);
     window.addEventListener('pagehide', merk); document.addEventListener('visibilitychange', () => { if (document.hidden) merk(); });
 
