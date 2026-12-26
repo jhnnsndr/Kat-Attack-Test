@@ -21,7 +21,7 @@
       <p>Beim Probespielen speichert der Testbogen auf diesem Gerät, welche Aufgaben euer Kind ausprobiert, wie lange es spielt und wie viele Versuche, Fehler, Tipps, Abbrüche und Sterne es gibt.</p>
       <p>Die Katzenpost enthält diese Angaben, eure Antworten, einen Zufallscode, Zeitangaben, Gerätetyp, Fenstergröße und mögliche technische Fehlermeldungen.</p>
       <p>Ihr könnt den Brief vor dem Teilen lesen. Ihr entscheidet selbst, ob und an wen ihr ihn schickt. Bitte keine Namen angeben.</p>
-      <p><b>Der Fragebogen kommt von selbst, sobald euer Kind das ganze Kapitel geschafft hat.</b></p>
+      <p><b>Der Fragebogen kommt von selbst, sobald euer Kind das ganze Kapitel geschafft hat. Hört es früher auf? Dann tippt im Zimmer auf „Rückmeldung geben“.</b></p>
       <button type="button">Verstanden, los geht’s!</button>`;
     document.body.appendChild(box);
     box.addEventListener('cancel', e => e.preventDefault());
@@ -57,6 +57,8 @@
       if (b && !brett && !$('.bn-ebene')) ende('abgebrochen');
       if (!document.hidden && Date.now() - tipp < 120000 && !$('#fb')) { d.aktiv++; if (b) b.sek++; } // Pausen über zwei Minuten zählen nicht
       if (++takt % 10 === 0) merk();
+      const zk = $('#app .zimmer-kopf'); // Knopf im Zimmer: auch wer früher aufhört, kann jederzeit antworten
+      if (zk && !$('#fb-knopf')) { zk.classList.add('filme'); const k = document.createElement('button'); k.type = 'button'; k.id = 'fb-knopf'; k.textContent = '✉ Rückmeldung geben'; k.addEventListener('click', () => { if (!$('.overlay')) oeffne(); }); zk.insertBefore(k, $('#z-lehrkraft')); }
       ruhe = frei && $('#app').children.length ? ruhe + 1 : 0;
       if (ruhe >= 4 && !d.abgegeben && gefragtBei !== d.besuche.length && CA.starsOf('k1-boss') > 0) { gefragtBei = d.besuche.length; einladung(); }
     }, 1000);
