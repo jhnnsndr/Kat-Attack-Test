@@ -1,2 +1,2 @@
 Testversion von Kat-Attack, nur Kapitel 1, mit Testbogen.
-Gebaut am 26.12.2026, 10:21:31. Nicht von Hand ändern, sondern neu bauen.
+Gebaut am 26.12.2026, 12:19:02. Nicht von Hand ändern, sondern neu bauen.
