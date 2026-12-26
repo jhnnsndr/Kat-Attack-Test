@@ -467,6 +467,11 @@
     if (an) k[e.slot] = e.id; else if (k[e.slot] === e.id) delete k[e.slot];
     progress.kleidung = k; store.save(progress);
   }
+  // Film abspielen; fehlt er oder lädt er nicht, kommt die Bildergeschichte. Verändert keinen Spielstand.
+  function vorspann() {
+    stopSpeak(); const film = window.Vorspann ? Vorspann.spiele() : Promise.resolve('ersatz');
+    return film.then(wie => wie === 'ersatz' ? showScene('prolog', 'start').then(() => 'ersatz') : wie);
+  }
   function showWahl(erst = !katze()) {
     const app = seiteLeeren();
     const k = katze() || { variante: (KAETZCHEN[0] || {}).id, name: '' };
@@ -507,10 +512,18 @@
       app.querySelectorAll('.kz-btn').forEach(b => b.addEventListener('click', () => { merken(); malen(); }));
       $('#kz-name').addEventListener('input', merken);
     }
+    let bestaetigt = false; // Doppeltippen oder Enter und Tippen: nur einmal
+    if (erst && !seen('prolog-start') && window.Vorspann) Vorspann.vorladen();
     $('#kz-los').addEventListener('click', async () => {
+      if (bestaetigt) return; bestaetigt = true;
       progress.kaetzchen = { variante: wahl, name: $('#kz-name').value.trim().slice(0, 12) };
       store.save(progress);
-      if (erst && !seen('prolog-start')) { await showScene('prolog', 'start'); markSeen('prolog-start'); }
+      if (erst && !seen('prolog-start')) {
+        // 26.12.: Vorspann als Film. Er startet noch im Antippen; gemerkt wird sofort, damit er nach einem Neuladen nicht ungefragt noch einmal kommt.
+        const film = vorspann(); markSeen('prolog-start'); markSeen('gruss-offen');
+        if (await film === 'ersatz') markSeen('gruss-kurz'); // die Bildergeschichte hat die elf Orden schon erklärt
+        showZimmer({ ankunft: true }); return;
+      }
       showZimmer();
     });
     $('#kz-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#kz-los').click(); });
@@ -526,21 +539,28 @@
     k.dataset.haltung = haltung;
     k.querySelector('.kz-figur > img').src = `bilder/kaetzchen-${variante().id || 'rot'}${haltung === 'sitzt' ? '.png' : '-' + haltung + '.webp'}?v=1`;
   }
-  function showZimmer() {
+  // Miras Begrüßung bei der Ankunft im Zimmer, genau einmal. Der Spitzname wird als Text eingesetzt (escHtml).
+  function gruss() {
+    if (!seen('gruss-offen') || seen('gruss-da')) return '';
+    const kurz = !!seen('gruss-kurz'), name = katze().name; markSeen('gruss-da');
+    const text = kurz ? 'Tippe auf die Landkarte! Deinen ersten Orden kannst du im Katzendorf gewinnen.' : 'Für das große Katzenturnier brauchst du elf Orden. Deinen ersten kannst du im Katzendorf gewinnen.';
+    return `<div class="bubble zimmer-gruss" data-spruch="zimmer-gruss${kurz ? '-kurz' : ''}"><span class="avatar" style="${window.kopfStil(SPRECHER.mira, true)}">${window.kopfText(SPRECHER.mira, true)}</span><div><b>${SPRECHER.mira.name}</b><p>Willkommen${name ? ', ' + escHtml(name) : ''}! ${text}</p></div>${speakBtn()}</div>`;
+  }
+  function showZimmer(opts) {
     if (!katze()) { showWahl(true); return; }
     const app = seiteLeeren();
     const n = naechsteStation(), hat = ORDEN.filter(ordenHat);
     const neuOrden = hat.some(o => !(progress.ordenGesehen || []).includes(o.kap));
     const neuOrt = !!n && n.ci > (progress.karteGesehen || 0);
-    const schild = namensschild();
+    const schild = namensschild(), hallo = gruss(), ankunft = !!(opts && opts.ankunft);
     const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
-    app.innerHTML = `<div class="home zimmer">
-      <div class="zimmer-kopf"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>
+    app.innerHTML = `<div class="home zimmer${hallo ? ' mit-gruss' : ''}">
+      <div class="zimmer-kopf"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-vorspann">▶ Vorspann ansehen</button><button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
       <div class="raum">
         <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small></span>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="wandkarte" id="z-karte-bild" aria-hidden="true"></span><span class="schildchen"><b>Landkarte</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="wandkarte" id="z-karte-bild" aria-hidden="true"></span><span class="schildchen"><b>Landkarte</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${ordenBild(o, ordenGold(o))}</i>` : '<i></i>').join('')}${pokalGewonnen() ? `<i class="pokal-da">${POKAL_BILD}</i>` : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small></span>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <img class="karton hinten" src="bilder/karton-hinten.webp?v=1" alt="" draggable="false"><button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button><img class="karton vorn" src="bilder/karton-vorn.webp?v=1" alt="" draggable="false">${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}
+        <img class="karton hinten" src="bilder/karton-hinten.webp?v=1" alt="" draggable="false"><button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${ankunft ? (platz = 'karton') : katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button><img class="karton vorn" src="bilder/karton-vorn.webp?v=1" alt="" draggable="false">${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}
       </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;
@@ -555,6 +575,8 @@
     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
     $('#z-karte').addEventListener('click', () => showHome({ zoom: true }));
     $('#z-schrank').addEventListener('click', () => showWahl(false));
+    $('#z-vorspann').addEventListener('click', vorspann); // Wiederholung: danach ist das Zimmer unverändert da
+    const g = $('.zimmer-gruss'); if (g) { const id = g.dataset.spruch, sag = () => { if (!window.STIMME || !STIMME.spiele(id)) speak(g.querySelector('p').textContent); }; if (window.STIMME) STIMME.spiele(id); const b = g.querySelector('.speak'); if (b) b.addEventListener('click', sag); }
     $('#z-regal').addEventListener('click', showRegal);
     $('#z-lehrkraft').addEventListener('click', () => { showHome(); const a = $('#lehrkraft-bereich'); if (a && a.scrollIntoView) a.scrollIntoView(); });
     // Begrüßung: Mira bietet das Training an, wenn Übungen fällig sind und heute noch nicht trainiert wurde
@@ -763,7 +785,7 @@
 
   // ---------- Stationsrahmen ----------
   let current = null; // { token }
-  const KULISSE_K1 = { 'k1-turm2': 'lorenbahn', 'k1-laeufer2': 'seilbahn', 'k1-dame-rennen': 'karussell', 'k1-koenig2': 'schneckengarten', 'k1-aufstellung': 'dorfplatz', 'k1-boss': 'pruefung' }; // eigene Kulisse je Station (25.12.)
+  const KULISSE_K1 = { 'k1-turm2': 'lorenbahn', 'k1-laeufer2': 'seilbahn', 'k1-dame-rennen': 'karussell', 'k1-koenig2': 'burghof', 'k1-aufstellung': 'dorfplatz', 'k1-boss': 'pruefung' }; // eigene Kulisse je Station (25.12.)
   const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', target: 'stall', wischmopp: 'putz', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
@@ -1590,6 +1612,8 @@
 
   // Zeitrennen: so viele Fische wie möglich in der Zeit. Lehrkraft 26.12.: Gezählt werden Fische, nicht leere Bretter. Jedes Brett hat gleich
   // viele Fische, darum bleiben die Sterne genau so schwer wie vorher. Alte Rekorde (in Brettern) werden umgerechnet, nichts geht verloren.
+  // Rekord für eigene Spiele: merkt sich nur den besseren Wert und gibt den alten zurück
+  function rekord(key, n) { const alt = (progress.rekorde || {})[key] || 0; if (n > alt) { progress.rekorde = Object.assign({}, progress.rekorde, { [key]: n }); store.save(progress); } return alt; }
   function fischRekord(st) { const r = progress.rekorde || {}; return r[st.id + '-fische'] || (r[st.id] || 0) * st.gen.fish; }
   TYPES.race = async (ctx, st) => {
     const type = st.figur;
@@ -2297,6 +2321,6 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   showZimmer();
 })();

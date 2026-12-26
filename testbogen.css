@@ -48,7 +48,6 @@
 /* Pfoten-Bewertung der Eltern */
 .fb-reihe { display: flex; align-items: center; } .fb-reihe span { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; } #fb .fb-pfote { width: 42px; height: 46px; padding: 5px; border: 0; background: none; } .fb-pfote svg { width: 100%; height: 100%; fill: #FFFDF8; stroke: #8A6446; stroke-width: 2.4; } .fb-pfote.an svg { fill: #F2B33D; stroke: #4A2A14; }
 /* Knopf auf der Karte, in der Sprechblase oben rechts */
-.kd-blase { position: relative; } .fb-knopf { position: absolute; right: 8px; top: -19px; min-height: 34px; padding: 0 13px; border: 3px solid #4A2A14; border-radius: 18px; background: #FBE08F; color: #4A2A14; font: 800 14px var(--font, system-ui, sans-serif); box-shadow: 0 3px 0 #4A2A14; } .fb-knopf::after { content: ''; position: absolute; inset: -8px; }
 @media (min-width: 700px) { .fb-karte:not(.klein) { border-inline: 4px solid #4A2A14; box-shadow: 0 0 40px rgba(50, 28, 10, .45); } .fb-raster { gap: 16px; } .fb-bild { height: 108px; } #fb .fb-kachel b { font-size: 17px; } .fb-innen { padding: 20px 26px 28px; gap: 18px; } .fb-blase p { font-size: 21px; } .fb-felder i { width: 32px; height: 32px; } }
 @media (max-width: 350px) { .fb-sagt > img { width: 50px; height: 50px; } #fb .fb-kachel b { font-size: 13.5px; } .fb-felder { gap: 5px; } }
 @media (prefers-reduced-motion: reduce) { .fb-brief, .fb-felder i.da, .wackel { animation: none; } }

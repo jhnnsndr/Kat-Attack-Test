@@ -21,6 +21,7 @@
       <p>Beim Probespielen speichert der Testbogen auf diesem Gerät, welche Aufgaben euer Kind ausprobiert, wie lange es spielt und wie viele Versuche, Fehler, Tipps, Abbrüche und Sterne es gibt.</p>
       <p>Die Katzenpost enthält diese Angaben, eure Antworten, einen Zufallscode, Zeitangaben, Gerätetyp, Fenstergröße und mögliche technische Fehlermeldungen.</p>
       <p>Ihr könnt den Brief vor dem Teilen lesen. Ihr entscheidet selbst, ob und an wen ihr ihn schickt. Bitte keine Namen angeben.</p>
+      <p><b>Der Fragebogen kommt von selbst, sobald euer Kind das ganze Kapitel geschafft hat.</b></p>
       <button type="button">Verstanden, los geht’s!</button>`;
     document.body.appendChild(box);
     box.addEventListener('cancel', e => e.preventDefault());
@@ -50,15 +51,14 @@
       window.addEventListener('error', e => { if (e.message) panne(e.message); }); window.addEventListener('unhandledrejection', e => panne((e.reason && e.reason.message) || e.reason));
     }
     ['pointerdown', 'pointermove', 'keydown'].forEach(ev => document.addEventListener(ev, () => { tipp = Date.now(); }, { capture: true, passive: true }));
-    let ruhe = 0, takt = 0;
+    let ruhe = 0, takt = 0, gefragtBei = -1; // „Später“ oder abgebrochen: nach der nächsten Übung oder beim nächsten Besuch noch einmal fragen, bis der Brief verschickt ist
     if (CA) setInterval(() => {
       const brett = !!$('#app.station-view'), frei = !brett && !$('.overlay') && !$('.bn-ebene') && !$('#fb');
       if (b && !brett && !$('.bn-ebene')) ende('abgebrochen');
       if (!document.hidden && Date.now() - tipp < 120000 && !$('#fb')) { d.aktiv++; if (b) b.sek++; } // Pausen über zwei Minuten zählen nicht
       if (++takt % 10 === 0) merk();
       ruhe = frei && $('#app').children.length ? ruhe + 1 : 0;
-      if (ruhe >= 4 && !d.gefragt && CA.starsOf('k1-boss') > 0) { d.gefragt = 1; merk(); einladung(); }
-      const blase = $('#app .kd-blase'); if (blase && !$('.fb-knopf', blase)) { const k = document.createElement('button'); k.type = 'button'; k.className = 'fb-knopf'; k.textContent = '✎ Meine Meinung'; k.addEventListener('click', e => { e.stopPropagation(); oeffne(); }); blase.appendChild(k); }
+      if (ruhe >= 4 && !d.abgegeben && gefragtBei !== d.besuche.length && CA.starsOf('k1-boss') > 0) { gefragtBei = d.besuche.length; einladung(); }
     }, 1000);
     window.addEventListener('pagehide', merk); document.addEventListener('visibilitychange', () => { if (document.hidden) merk(); });
 
@@ -70,7 +70,8 @@
       ['Fische fangen', 'station-turm-fische', 'turm1 laeufer1 dame1 koenig1 springer1 bauer1'],
       ['Hindernisse', 'station-turm-kisten', 'turm1b laeufer1b dame1b koenig1b bauer-stopp'],
       ['Labyrinthe', 'karte-hecke', 'turm-lab laeufer-lab dame2 dame2d koenig3'],
-      ['Die Rennen', 'karte-lorenbahn', 'turm2 laeufer2 dame-rennen koenig2'],
+      ['Die Rennen', 'karte-lorenbahn', 'turm2 laeufer2 dame-rennen'],
+      ['Die Bauernrutsche', 'karte-rutsche', 'koenig2'],
       ['Großputz', 'karte-putz', 'turm-farbroller'],
       ['Katzen-Disco', 'karte-disco', 'laeufer-disco'],
       ['Zum Thron!', 'karte-thron', 'koenig-thron'],
@@ -207,18 +208,19 @@
     }
     const geraet = () => { const u = navigator.userAgent, art = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Android-Handy' : 'Android-Tablet') : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'Chromebook' : 'anderes Gerät'; return `${art}, ${window.innerWidth} × ${window.innerHeight}`; };
     const name = () => `Kat-Attack_${d.code}_${heute()}.txt`, datei = () => new File(['\ufeff' + brief()], name(), { type: 'text/plain' }), melde = t => { const e = T && $('.fb-meldung', T); if (e) { e.textContent = t; e.classList.add('neu'); } };
+    const abgegeben = () => { d.abgegeben = new Date().toISOString(); merk(); }; // danach lädt Krümel nicht mehr ein
     const kannTeilen = () => { try { return matchMedia('(pointer: coarse)').matches && !!navigator.canShare && navigator.canShare({ files: [datei()] }); } catch (e) { return false; } };
-    async function teile() { try { await navigator.share({ files: [datei()], title: 'Kat-Attack Fragebogen' }); melde('Danke! Der Brief ist unterwegs.'); } catch (e) { if (e.name !== 'AbortError') melde('Das ging hier nicht. Nehmt bitte „Als Datei speichern“.'); } }
+    async function teile() { try { await navigator.share({ files: [datei()], title: 'Kat-Attack Fragebogen' }); abgegeben(); melde('Danke! Der Brief ist unterwegs.'); } catch (e) { if (e.name !== 'AbortError') melde('Das ging hier nicht. Nehmt bitte „Als Datei speichern“.'); } }
     async function speichere() {
       try {
         if (window.claude && claude.use) { const D = await claude.use('downloads'); if (!D) return melde('Speichern geht hier nicht. Nehmt bitte „Text kopieren“.'); await D.save({ filename: name(), data: '\ufeff' + brief() }); }
         else { const u = URL.createObjectURL(datei()), a = document.createElement('a'); a.href = u; a.download = name(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
-        melde(`Gespeichert als „${name()}“, meist im Ordner Downloads. Jetzt nur noch verschicken!`);
+        abgegeben(); melde(`Gespeichert als „${name()}“, meist im Ordner Downloads. Jetzt nur noch verschicken!`);
       } catch (e) { melde('Das hat nicht geklappt. Nehmt bitte „Text kopieren“.'); }
     }
     async function kopiere() {
       const t = brief(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;top:0;opacity:0'; T.appendChild(x); x.select(); try { ok = document.execCommand('copy'); } catch (f) { } x.remove(); }
-      if (!ok) { const p = $('.fb-drin', T); p.open = true; } melde(ok ? 'Kopiert! Jetzt in WhatsApp oder eine Mail einfügen.' : 'Bitte den Text unten markieren und kopieren.');
+      if (ok) abgegeben(); else $('.fb-drin', T).open = true; melde(ok ? 'Kopiert! Jetzt in WhatsApp oder eine Mail einfügen.' : 'Bitte den Text unten markieren und kopieren.');
     }
     window.TESTBOGEN = { oeffne, einladung, brief, stand: () => d };
   }
