@@ -62,6 +62,8 @@
       if (zk && !$('#fb-knopf')) { zk.classList.add('filme'); const k = document.createElement('button'); k.type = 'button'; k.id = 'fb-knopf'; k.textContent = '✉ Rückmeldung geben'; k.addEventListener('click', () => { if (!$('.overlay')) oeffne(); }); zk.insertBefore(k, $('#z-lehrkraft')); }
       ruhe = frei && $('#app').children.length ? ruhe + 1 : 0;
       if (ruhe >= 4 && !d.abgegeben && gefragtBei !== d.besuche.length && CA.starsOf('k1-boss') > 0) { gefragtBei = d.besuche.length; einladung(); }
+      // Brief schon vor der Prüfung abgegeben und jetzt das Kapitel geschafft: genau einmal zum Ergänzen einladen, alle Antworten stehen noch da
+      else if (ruhe >= 4 && d.abgegeben && d.frueh && CA.starsOf('k1-boss') > 0) { delete d.frueh; merk(); einladung('Jetzt hast du das ganze Katzendorf geschafft! Möchtest du deinen Brief ergänzen?'); }
       // Wiedergekommen, noch keine Rückmeldung, Kapitel nicht fertig: genau einmal im Zimmer nachfragen (ab fünf geschafften Übungen)
       else if (wieder && ruhe >= 3 && !d.abgegeben && !d.wiederGefragt && $('#app .zimmer') && !CA.starsOf('k1-boss') && CA.KAPITEL[0].stationen.filter(x => CA.starsOf(x.id) > 0).length >= 5) { d.wiederGefragt = 1; merk(); einladung('Schön, dass du wieder da bist! Magst du mir sagen, wie es dir bisher gefällt?', 'winkt'); }
     }, 1000);
@@ -213,7 +215,7 @@
     }
     const geraet = () => { const u = navigator.userAgent, art = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Android-Handy' : 'Android-Tablet') : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'Chromebook' : 'anderes Gerät'; return `${art}, ${window.innerWidth} × ${window.innerHeight}`; };
     const name = () => `Kat-Attack_${d.code}_${heute()}.txt`, datei = () => new File(['\ufeff' + brief()], name(), { type: 'text/plain' }), melde = t => { const e = T && $('.fb-meldung', T); if (e) { e.textContent = t; e.classList.add('neu'); } };
-    const abgegeben = () => { d.abgegeben = new Date().toISOString(); merk(); }; // danach lädt Krümel nicht mehr ein
+    const abgegeben = () => { d.abgegeben = new Date().toISOString(); if (CA && !CA.starsOf('k1-boss')) d.frueh = 1; else delete d.frueh; merk(); }; // danach lädt Krümel nicht mehr ein
     const kannTeilen = () => { try { return matchMedia('(pointer: coarse)').matches && !!navigator.canShare && navigator.canShare({ files: [datei()] }); } catch (e) { return false; } };
     async function teile() { try { await navigator.share({ files: [datei()], title: 'Kat-Attack Fragebogen' }); abgegeben(); melde('Danke! Der Brief ist unterwegs.'); } catch (e) { if (e.name !== 'AbortError') melde('Das ging hier nicht. Nehmt bitte „Als Datei speichern“.'); } }
     async function speichere() {
