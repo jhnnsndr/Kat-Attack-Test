@@ -1,0 +1,1250 @@
+/* ===== Kat-Attack: vorläufige Spielwelt, Farben passend zum Scenario-Stiltest A1b ===== */
+:root {
+  --bg: #fff4e0; --panel: #fffdf6; --ink: #26323b; --muted: #52616a; --line: #819395;
+  --accent: #2a9d8f; --accent-ink: #fff; --good: #21775c; --bad: #bf4b43; --gold: #bd8215;
+  --sq-light: #f8edda; --sq-dark: #82a89c; --sel: rgba(233, 196, 106, .62);
+  --dot: rgba(40, 40, 40, .32); --hint: rgba(47, 143, 70, .45);
+  --fish: #9fc3e0; --wool: #e6a0b8; --mouse: #bdbdbd; --wall: #b98b5a; --puddle: #7fb4e6;
+  --apple: #d6402e; /* rot statt braun (Lehrkraft 6.12.) */ --target: #c0392b; --item-line: #333;
+  --radius: 18px; --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); }
+body { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; }
+.app { max-width: 640px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+
+/* ----- Startseite ----- */
+.home { padding: 16px; }
+.home h1 { font-size: 28px; margin: 4px 0 2px; letter-spacing: .5px; }
+.home .sub { color: var(--muted); margin: 0 0 16px; }
+.chapter { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+.chapter h2 { margin: 0; font-size: 20px; }
+.chapter .ch-sub { color: var(--muted); font-size: 15px; margin: 2px 0 10px; }
+.progress { height: 10px; background: #e6e6e6; border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+.progress > i { display: block; height: 100%; background: var(--gold); }
+.group { margin: 10px 0 4px; font-size: 14px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
+.stations { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Seitenweg (Lehrkraft 11.12.): Bonus-Stationen rechts neben dem Hauptweg, gestrichelt und etwas kleiner */
+.weg { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 18px; }
+.weg > .stations { flex: 1 1 auto; }
+.seitenweg { flex: 0 1 auto; border-left: 3px dashed var(--line); padding: 2px 0 2px 14px; }
+.seitenweg .sw-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.st-btn.bonus { border-style: dashed; font-size: 0.92em; }
+.st-btn { width: 96px; min-height: 92px; border-radius: 12px; border: 2px solid var(--line); background: #fafafa; padding: 6px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; font-size: 13px; line-height: 1.15; color: var(--ink); }
+.st-btn .num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.st-btn.done .num { background: var(--good); }
+.st-btn.next { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 160, 23, .25); }
+.st-btn.locked { opacity: .45; cursor: not-allowed; }
+.st-btn.boss .num { background: var(--gold); }
+.stars { color: var(--gold); letter-spacing: 1px; font-size: 14px; }
+.stars .off { color: #ccc; }
+.home .tools { display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-top: 8px; }
+.linkbtn { background: none; border: none; color: var(--muted); text-decoration: underline; padding: 10px 6px; min-height: 44px; }
+
+/* ----- Station ----- */
+.topbar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.topbar .back { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fafafa; font-size: 22px; }
+.topbar .title { flex: 1; font-weight: 700; font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hearts { color: var(--bad); font-size: 20px; letter-spacing: 1px; white-space: nowrap; }
+.hearts .off { color: #ddd; }
+.counter, .timer { font-weight: 700; font-variant-numeric: tabular-nums; background: #eee; border-radius: 8px; padding: 4px 8px; white-space: nowrap; }
+.timer.low { background: #f6d5d1; color: var(--bad); }
+.say { min-height: 3.2em; padding: 10px 14px; font-size: 18px; line-height: 1.35; display: flex; align-items: center; }
+.say.good { color: var(--good); } .say.bad { color: var(--bad); }
+.board-wrap { padding: 0 8px; display: flex; justify-content: center; }
+.actions { display: flex; gap: 8px; justify-content: center; padding: 12px 8px 8px; flex-wrap: wrap; }
+.btn { min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 17px; font-weight: 600; color: var(--ink); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: var(--gold); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(212, 160, 23, .35); } }
+.btn:disabled { opacity: .4; }
+.tray { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 10px 8px 0; }
+.tray button { width: 54px; height: 54px; border-radius: 10px; border: 2px solid var(--line); background: #fafafa center/80% no-repeat; position: relative; }
+.tray button.on { border-color: var(--gold); background-color: #fff6d8; }
+.tray button.used { opacity: .25; }
+.tray button b { position: absolute; right: 2px; bottom: 0; font-size: 12px; }
+
+/* ----- Brett ----- */
+.board { position: relative; width: min(96vw, 62vh, 560px); aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none;
+  border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); container-type: inline-size; }
+.sq-layer { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); }
+.sq { position: relative; }
+.sq.light { background: var(--sq-light); } .sq.dark { background: var(--sq-dark); }
+.sq.sel { box-shadow: inset 0 0 0 100px var(--sel); }
+.sq.m-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--dot); z-index: 3; }
+.sq.m-cap::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 5px solid var(--dot); z-index: 3; }
+.sq.m-hint { box-shadow: inset 0 0 0 100px var(--hint); }
+.sq.m-good { box-shadow: inset 0 0 0 100px rgba(47, 143, 70, .55); }
+.sq.m-bad { box-shadow: inset 0 0 0 100px rgba(192, 57, 43, .55); }
+.sq.m-goal { box-shadow: inset 0 0 0 4px var(--target); }
+.co { position: absolute; font-size: max(11px, 2.6cqw); font-weight: 800; color: rgba(0, 0, 0, .62); pointer-events: none; } /* größer und kräftiger (Fable S8) */
+.co-f { right: 3%; bottom: 1%; } .co-r { left: 3%; top: 1%; }
+.sq-label { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 4cqw; color: #fff; text-shadow: 0 0 3px #000; z-index: 4; }
+.item-layer, .piece-layer { position: absolute; inset: 0; pointer-events: none; }
+.item { position: absolute; width: 12.5%; height: 12.5%; padding: 1.2%; z-index: 1; }
+.item svg { width: 100%; height: 100%; display: block; }
+.item.it-wall, .item.it-puddle { padding: 0; }
+.arrow-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.arrow line { stroke: rgba(47, 143, 70, .85); } .arrow polygon { fill: rgba(47, 143, 70, .85); }
+.arrow.a-bad line { stroke: rgba(192, 57, 43, .9); } .arrow.a-bad polygon { fill: rgba(192, 57, 43, .9); }
+.piece-layer { z-index: 3; }
+.piece { position: absolute; width: 12.5%; height: 12.5%; background: center/88% no-repeat; display: grid; place-items: center; font-size: 9cqw; line-height: 1; } /* Bewegung: js/board.js, gleite */
+.drag-hover { position: absolute; width: 12.5%; height: 12.5%; box-shadow: inset 0 0 0 4px rgba(46, 160, 67, .9); background: rgba(46, 160, 67, .18); border-radius: 4px; pointer-events: none; z-index: 5; }
+.drag-hover[hidden] { display: none; }
+.piece.dragging { z-index: 10; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.board.dark .sq { filter: brightness(.35); }
+.board.dark .sq.m-goal, .board.dark .sq.m-bad { filter: none; }
+.board.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* ----- Einblendungen ----- */
+.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; z-index: 20; padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.overlay > .card { margin: auto; }
+.card { background: var(--panel); border-radius: 18px; padding: 22px 20px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); }
+.card h3 { margin: 0 0 8px; font-size: 24px; }
+.card p { font-size: 18px; line-height: 1.4; margin: 8px 0 16px; }
+.card .big-stars { font-size: 44px; color: var(--gold); letter-spacing: 4px; }
+.card .big-stars .off { color: #ddd; }
+.card .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.count { font-size: 72px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .btn.pulse { animation: none; } }
+.sq.m-danger::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(192, 57, 43, .85); z-index: 3; }
+.sq.m-gefahr { --g1: #c0392b; }
+.sq.m-gefahr::after { content: ""; position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--g1); box-shadow: 0 0 0 2px rgba(255, 255, 255, .75); z-index: 3; }
+.sq.m-gz2::after { background: linear-gradient(90deg, var(--g1) 50%, var(--g2) 50%); }
+.sq.m-gz3::after { background: conic-gradient(var(--g1) 0 120deg, var(--g2) 120deg 240deg, var(--g3) 240deg); }
+/* Angreifer-Farben (Lehrkraft 14.12.): auch an der Helligkeit unterscheidbar */
+.sq.m-g1-q, .g1-q { --g1: #7b3fa0; } .sq.m-g2-q { --g2: #7b3fa0; } .sq.m-g3-q { --g3: #7b3fa0; }
+.sq.m-g1-r, .g1-r { --g1: #2f6fb5; } .sq.m-g2-r { --g2: #2f6fb5; } .sq.m-g3-r { --g3: #2f6fb5; }
+.sq.m-g1-b, .g1-b { --g1: #f0a030; } .sq.m-g2-b { --g2: #f0a030; } .sq.m-g3-b { --g3: #f0a030; }
+.sq.m-g1-n, .g1-n { --g1: #1f7a4a; } .sq.m-g2-n { --g2: #1f7a4a; } .sq.m-g3-n { --g3: #1f7a4a; }
+.sq.m-g1-p, .g1-p { --g1: #8a5a2b; } .sq.m-g2-p { --g2: #8a5a2b; } .sq.m-g3-p { --g3: #8a5a2b; }
+.sq.m-g1-k, .g1-k { --g1: #444; } .sq.m-g2-k { --g2: #444; } .sq.m-g3-k { --g3: #444; }
+.gefahr-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: .95rem; }
+.gefahr-leg { display: inline-flex; align-items: center; gap: 6px; }
+.gefahr-leg i { width: 14px; height: 14px; border-radius: 50%; background: var(--g1); display: inline-block; }
+.sq.m-threat { box-shadow: inset 0 0 0 4px var(--bad); }
+/* Ersatz für ältere Safari (vor 15/16): feste Höhe statt aspect-ratio, Schriftgrößen ohne cqw */
+@supports not (aspect-ratio: 1) { .board { height: min(96vw, 62vh, 560px); } }
+@supports not (container-type: inline-size) { .co { font-size: 11px; } .sq-label { font-size: 16px; } .piece { font-size: 32px; } }
+
+/* ----- Sprecher, Vorlesen, Szenen ----- */
+.say-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 12px; }
+.say-row .say { flex: 1; padding: 4px 0; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px; background: #777 center/cover no-repeat; }
+.speak { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 20px; }
+.scene-card { padding: 14px; max-width: 520px; }
+.scene-pic { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; background: #d9d9d9; overflow: hidden; display: grid; place-items: center; margin-bottom: 12px; }
+.scene-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; z-index: 1; }
+.scene-ph { color: #666; font-size: 15px; padding: 16px; line-height: 1.35; }
+.scene-ph small { color: #888; }
+.bubble { display: flex; gap: 10px; align-items: flex-start; text-align: left; background: #f5f5f5; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
+.bubble > div { flex: 1; }
+.bubble p { margin: 2px 0 0; font-size: 18px; line-height: 1.35; }
+.dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: #ccc; }
+.dots i.on { background: var(--accent); }
+
+/* ----- Königs-Lupe: Umfeld des Königs hell, Rest abgedunkelt; Nachbarfelder: frei / angegriffen / besetzt ----- */
+.sq.fog { filter: brightness(.5) saturate(.5); }
+.sq.l-frei { box-shadow: inset 0 0 0 100px rgba(47, 143, 70, .5); }
+.sq.l-weg { box-shadow: inset 0 0 0 100px rgba(192, 57, 43, .45); }
+.sq.l-voll { box-shadow: inset 0 0 0 100px rgba(80, 80, 80, .35); }
+.sq.l-frei::before, .sq.l-weg::before { position: absolute; right: 4%; top: 1%; font-weight: 800; font-size: 3.4cqw; color: #fff; text-shadow: 0 0 3px #000; z-index: 4; }
+.sq.l-frei::before { content: "✓"; } .sq.l-weg::before { content: "✗"; }
+@supports not (aspect-ratio: 1) { .sq.l-frei::before, .sq.l-weg::before { font-size: 18px; } }
+
+/* Szenenbild nie höher als ein Teil des Fensters, damit Text und Knöpfe immer sichtbar bleiben */
+.scene-pic { max-height: 45vh; aspect-ratio: auto; height: min(45vh, calc((min(100vw, 520px) - 60px) * .75)); }
+
+/* ===== seit 1.12.2026: Prüfungsanzeige, Turnierpass, Miras Trainingsplatz, Abzeichen, Kann-Sätze ===== */
+.hearts .ok { color: var(--good); font-weight: 700; }
+.hearts .no { color: var(--bad); font-weight: 700; }
+.pass, .training, .badges { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+.pass h2, .badges h2 { margin: 0 0 8px; font-size: 20px; }
+.stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.stamp { border: 2px dashed var(--line); border-radius: 12px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); text-align: center; padding: 4px; }
+.stamp b { font-size: 20px; }
+.stamp small { font-size: 13px; line-height: 1.2; }
+.stamp.on { border-style: solid; border-color: var(--gold); background: #fff8e6; color: var(--ink); }
+.training { border-color: #b9aed6; background: #f7f4fd; }
+.training .say-row { padding: 0 0 8px; }
+.tlist { list-style: none; margin: 6px 0 12px; padding: 0; }
+.tlist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.tlist li small { color: var(--muted); }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { width: 92px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--line); opacity: .35; filter: grayscale(1); }
+.badge span { font-size: 28px; }
+.badge small { font-size: 13px; line-height: 1.2; }
+.badge.on { opacity: 1; filter: none; border-color: var(--gold); background: #fff8e6; }
+.kann { background: #eef8ee; border-radius: 10px; padding: 8px 10px; color: #245c24; }
+@media (max-width: 420px) { .stamps { grid-template-columns: repeat(5, 1fr); gap: 4px; } .stamp small { font-size: 11px; } }
+/* Königsduell: Zielreihe */
+.sq.m-zone { box-shadow: inset 0 0 0 100px rgba(212, 160, 23, .30); }
+/* Stempel und Abzeichen sind antippbar */
+button.stamp, button.badge { font: inherit; cursor: pointer; background: none; }
+button.stamp.on, button.badge.on { background: #fff8e6; }
+/* Druckseite „Das kann ich schon“ */
+.druck { max-width: 760px; margin: 0 auto; padding: 12px; }
+.druck h1 { margin: 8px 0; }
+.druck h2 { font-size: 18px; margin: 18px 0 6px; }
+.druck .kannliste { list-style: none; padding: 0; margin: 0; }
+.druck .kannliste li { padding: 3px 0; }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .druck { padding: 0; }
+  .druck .stamp { min-height: 48px; }
+}
+/* iPad: kein Zoom durch schnelles Doppeltippen (das Brett selbst hat touch-action: none) */
+html, body, button, .btn { touch-action: manipulation; }
+/* Testmodus (?test) */
+.testmodus { background: #fff4e5; border: 1px dashed #d9a441; border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+.testmodus h2 { margin: 0 0 4px; font-size: 18px; }
+.testmodus .tools { flex-wrap: wrap; gap: 8px; }
+.testmodus .btn { width: auto; height: auto; padding: 8px 12px; }
+
+/* ===== Notation ===== */
+.notiz { font: 700 1.9rem/1.2 ui-monospace, "SF Mono", Menlo, monospace; padding: .2em .7em; border-radius: 10px; background: #fff; border: 2px solid var(--line, #ccc); }
+.aufbau-text { font: 600 1.05rem/1.5 ui-monospace, "SF Mono", Menlo, monospace; text-align: left; padding: .4em .8em; border-radius: 10px; background: #fff; border: 2px solid var(--line, #ccc); width: 100%; box-sizing: border-box; }
+.aufbau-fig { display: grid; grid-template-columns: repeat(6, 48px) auto; gap: 6px; justify-content: center; }
+.aufbau-fig .btn { grid-column: 7; grid-row: 1 / span 2; margin-left: 6px; }
+.aufbau-fig button { width: 48px; height: 48px; border-radius: 10px; border: 2px solid var(--line, #ccc); background-color: #fff; background-size: 85%; background-position: center; background-repeat: no-repeat; }
+.aufbau-fig button.on { border-color: var(--gold, #e8892b); box-shadow: 0 0 0 3px var(--gold, #e8892b); }
+.formular { max-height: 9.5em; overflow-y: auto; width: 100%; max-width: 320px; margin: 0 auto; background: #fffdf5; border: 2px solid #d8cfae; border-radius: 8px; padding: .3em .6em; font: 600 1.05rem/1.55 ui-monospace, "SF Mono", Menlo, monospace; box-sizing: border-box; }
+.formular .zeile { display: grid; grid-template-columns: 2.4em 1fr 1fr; border-bottom: 1px dashed #e4dcc0; }
+.formular .nr { color: #9a8f6c; }
+.formular .zug.fertig { color: #9a9a9a; }
+.formular .zug.jetzt { background: #ffe38a; border-radius: 4px; padding: 0 .25em; }
+.formular .zug.offen { color: var(--gold, #e8892b); font-weight: 800; }
+
+/* ===== Kapitel 6: Fischmarkt ===== */
+.konto { margin: 6px 0 0; font-size: 1.05rem; }
+.fm-laden, .fm-korb { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; width: 100%; }
+.fm-laden button[data-p] { width: 58px; height: 64px; background-size: 70%; background-position: center 4px; }
+.fm-laden button[data-p] b { left: 0; right: 0; bottom: 1px; font-size: 13px; text-align: center; }
+.fm-laden button:disabled { opacity: .3; }
+.fm-korb { min-height: 46px; align-items: center; padding: 4px; border: 2px dashed var(--line); border-radius: 12px; box-sizing: border-box; }
+.tray .fm-korb button { width: 46px; height: 46px; }
+.fm-summe, .fm-auftrag { width: 100%; text-align: center; font-size: 1.1rem; }
+.fm-auftrag { font-weight: 700; }
+.fm-fig { display: inline-block; background: center/contain no-repeat; }
+.fm-tausch { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; text-align: center; }
+.fm-tausch small { display: block; color: var(--muted); }
+.fm-pfeil { font-size: 2rem; }
+.fm-automaten { display: grid; gap: 10px; width: 100%; max-width: 420px; }
+.tray button.fm-automat { width: 100%; height: auto; display: grid; grid-template-columns: 1fr auto; text-align: left; padding: 10px 12px; background: #fff8e6; }
+.tray button.fm-automat small { grid-column: 1; color: var(--muted); }
+.tray button.fm-automat span { grid-column: 2; grid-row: 1 / 3; align-self: center; font-weight: 700; position: static; }
+.tray button.fm-automat:disabled { opacity: .45; }
+
+/* ===== Querformat (iPad quer, Fable W8): Brett links, Sprechblase, Ablage und Knöpfe rechts ===== */
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
+  .app.station-view { max-width: 1180px; display: grid; grid-template-columns: auto minmax(300px, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 18px; align-content: start; }
+  .app.station-view > .topbar { grid-column: 1 / -1; }
+  .app.station-view > .board-wrap { grid-column: 1; grid-row: 2 / span 3; align-items: flex-start; padding: 10px 0 10px 12px; }
+  .app.station-view > .say-row { grid-column: 2; grid-row: 2; padding-top: 8px; }
+  .app.station-view > .tray { grid-column: 2; grid-row: 3; align-content: flex-start; padding-right: 12px; }
+  .app.station-view > .actions { grid-column: 2; grid-row: 4; align-self: start; }
+  .app.station-view .board { width: min(calc(100vh - 84px), 60vw, 700px); }
+  @supports not (aspect-ratio: 1) { .app.station-view .board { height: min(calc(100vh - 84px), 60vw, 700px); } }
+  /* ohne Brett (z. B. „Guter Tausch?“, Einkaufen): wieder eine Spalte */
+  .app.station-view:has(> .board-wrap[hidden]) { max-width: 760px; grid-template-columns: 1fr; }
+  .app.station-view:has(> .board-wrap[hidden]) > * { grid-column: 1; grid-row: auto; }
+}
+/* Felder, die eine schwarze Wache angreift (schaltbar) */
+.sq.m-wache { box-shadow: inset 0 0 0 100px rgba(214, 69, 65, .26); }
+
+/* Merkhilfe „T wie Turm“ (Figuren-Buchstaben, 6.12.2026) */
+.merk { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 14px; background: #fff8e6; border: 2px solid var(--gold); font-size: 20px; animation: merkpop .45s ease-out; }
+.merk b { font-size: 34px; line-height: 1; color: var(--ink, #222); }
+.merk .merk-wort { font-size: 22px; }
+.merk-bild { width: 54px; height: 54px; background: center/contain no-repeat; flex: none; }
+@keyframes merkpop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .merk { animation: none; } }
+
+/* Goldener Stempel (Lehrkraft 11.12.): alle Sterne eines Kapitels */
+.stamp.gold { background: linear-gradient(135deg, #fff6c8, #f2c94c); border-color: #c9a227; box-shadow: 0 0 0 2px #f2c94c inset; }
+.chapter.gold { border-color: #c9a227; box-shadow: 0 0 0 3px #f2c94c55; }
+.gold-text { color: #8a6d00; font-weight: 700; }
+
+/* Werte-Tafel (Lehrkraft 12.12.) */
+.wertetafel { flex-basis: 100%; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card, #fff); text-align: center; }
+.wertetafel b { display: block; font-size: 14px; margin-bottom: 4px; }
+.wertetafel .wert { display: inline-flex; align-items: center; gap: 2px; margin: 0 6px; font-weight: 700; font-size: 18px; }
+.wertetafel img { width: 30px; height: 30px; }
+
+/* Lehrkraft 12.12.: Käfiglinien der Dame, die zwei letzten Felder (grün), Treppenstufe beim Treppenmatt, Rollen der Türme */
+.sq.m-linie { box-shadow: inset 0 0 0 100px rgba(192, 57, 43, .16); background-image: repeating-linear-gradient(45deg, rgba(192, 57, 43, .28) 0 6%, transparent 6% 14%); }
+.sq.m-gruen { box-shadow: inset 0 0 0 100px rgba(47, 143, 70, .45); }
+.sq.m-riegel { box-shadow: inset 0 0 0 100px rgba(52, 110, 190, .22); }
+.sq-label .rolle { align-self: end; margin-bottom: 4%; font-size: 2.2cqw; font-weight: 700; background: rgba(0, 0, 0, .6); border-radius: 4px; padding: 0 4px; }
+@supports not (container-type: inline-size) { .sq-label .rolle { font-size: 10px; } }
+
+/* ----- Katzenzimmer, Kätzchenwahl, Regal (Lehrkraft 12.12., UX-Konzept 1; ohne Grafik) ----- */
+.btn.zurueck { min-height: 44px; font-size: 16px; padding: 0 14px; margin-bottom: 6px; }
+.btn.big { min-height: 60px; font-size: 22px; padding: 0 34px; }
+.kz-wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0 18px; }
+.kz-btn { min-height: 120px; border-radius: 16px; border: 3px solid var(--line); background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--ink); }
+.kz-btn[aria-checked="true"] { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(212, 160, 23, .3); }
+.kz-btn small { color: var(--muted); font-size: 14px; }
+.kz-fell { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #444; display: inline-block; }
+.kz-fell.gross { width: 110px; height: 110px; }
+.kz-label { display: block; font-weight: 700; margin-bottom: 6px; }
+.kz-label small { font-weight: 400; color: var(--muted); }
+.kz-name { font-size: 20px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); width: 100%; max-width: 320px; margin-bottom: 18px; }
+.wahl .row { display: flex; justify-content: center; }
+.zimmer-kopf { display: flex; align-items: center; justify-content: space-between; }
+.raum { display: grid; grid-template-columns: 1fr 1.4fr 1fr; grid-template-rows: auto auto; gap: 12px; background: #e8e2d8; border: 2px solid var(--line); border-radius: 20px; padding: 16px; margin: 8px 0 16px; }
+.objekt { position: relative; min-height: 150px; border-radius: 16px; border: 2px solid #b9ad9c; background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--ink); padding: 10px 6px; }
+.objekt.karte { min-height: 180px; }
+.objekt b { font-size: 19px; }
+.objekt small { color: var(--muted); font-size: 14px; text-align: center; }
+.obj-icon { font-size: 40px; line-height: 1; }
+.objekt.neu { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(212, 160, 23, .3); }
+.neu-mark { position: absolute; top: -10px; right: -6px; background: var(--gold); color: #222; font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+.mein-kaetzchen { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
+.namensschild { background: var(--panel); border: 2px solid #444; border-radius: 10px; padding: 4px 14px; font-weight: 700; font-size: 17px; }
+.btn.weiterlernen { width: 100%; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 26px; }
+.btn.weiterlernen small { font-size: 15px; font-weight: 400; opacity: .9; }
+.ort-zustand { display: inline-block; margin: 4px 0 2px; font-size: 14px; font-weight: 700; padding: 2px 10px; border-radius: 8px; }
+.ort-zustand.geschafft { background: #e3f1e7; color: #1f5b33; }
+.ort-zustand.jetzt { background: var(--gold); color: #222; }
+.ort-zustand.zu { background: #eee; color: var(--muted); }
+.chapter.aktuell { border: 3px solid var(--gold); }
+.orden-kasten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; background: #8e7a62; border-radius: 16px; padding: 12px; }
+.orden { min-height: 120px; border-radius: 12px; border: 2px dashed #c9b89f; background: #6f5c46; color: #f3eadc; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
+.orden.on { border-style: solid; border-color: #eef1f4; background: linear-gradient(145deg, #f4f6f8 0%, #c3cad2 45%, #eef1f4 70%, #9aa3ad 100%); color: #2e3640; } /* Silber (Lehrkraft 19.12.) */
+.orden.on small { color: #2e3640; }
+.orden.gold { border-color: #fff1b8; box-shadow: 0 0 0 3px rgba(212, 160, 23, .7), 0 0 14px rgba(255, 210, 80, .6); background: linear-gradient(145deg, #ffe58a 0%, #e0a92a 45%, #fbd65c 70%, #b8801a 100%); color: #4a3205; } /* Johannes 14.12.: golden heißt golden */
+.orden.gold small { color: #4a3205; }
+.orden small { font-size: 12px; opacity: .85; text-align: center; }
+.orden-symbol { font-size: 34px; min-height: 40px; line-height: 40px; }
+.orden.pokal { width: 100%; margin-top: 10px; min-height: 80px; background: #6f5c46; }
+.orden.pokal.gold { background: linear-gradient(145deg, #ffe58a 0%, #e0a92a 45%, #fbd65c 70%, #b8801a 100%); } /* Pokal gewonnen (Fehlerliste 18.12., F5) */
+.orden-gross { font-size: 64px; line-height: 1.1; }
+
+/* Vorläufige Spielwelt: klare Flächen und Umrisse, später durch Scenario-Bilder ergänzbar. */
+body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, transparent 1px); background-size: 24px 24px; }
+.app { background: var(--bg); box-shadow: 0 0 0 1px #26323b1c; }
+.home { padding: 18px; }
+.home h1 { font-size: clamp(29px, 5vw, 36px); letter-spacing: -.03em; }
+.btn, .st-btn, .objekt, .kz-btn, .orden, .topbar .back, .tray button { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.btn:active:not(:disabled), .st-btn:active:not([aria-disabled="true"]), .objekt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.btn.primary { background: var(--accent); border: 2px solid var(--ink); box-shadow: 0 4px 0 var(--ink); color: #fff; }
+.btn:focus-visible, .st-btn:focus-visible, .objekt:focus-visible, .kz-btn:focus-visible, .orden:focus-visible, .linkbtn:focus-visible { outline: 4px solid #f08a3c; outline-offset: 3px; }
+@media (hover: hover) { .btn:hover:not(:disabled), .objekt:hover, .st-btn:hover:not([aria-disabled="true"]) { filter: brightness(1.05); } }
+.card { border: 3px solid var(--ink); box-shadow: 0 8px 0 #26323b44; }
+.stars .off { color: #899799; }
+
+/* Das Zimmer ist die ruhige Basis zwischen den Stationen. */
+.zimmer-kopf { margin: 4px 0 14px; }
+.zimmer-kopf h1::before { content: '🐾 '; font-size: .75em; vertical-align: 3px; }
+.raum { position: relative; isolation: isolate; overflow: hidden; min-height: 480px; grid-template-rows: 165px 160px; align-content: space-between; gap: 14px; padding: 78px 14px 18px; border: 4px solid var(--ink); border-radius: 24px; background: linear-gradient(to bottom, #f8d8a5 0 63%, #c79162 63% 65%, #e8ba81 65% 100%); box-shadow: 0 7px 0 #26323b42; }
+.raum::before { content: ''; position: absolute; z-index: -1; width: 63%; height: 110px; left: 18%; bottom: -44px; background: #e9c46a; border: 3px solid #26323b; border-radius: 50%; }
+.zimmer-fenster { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 96px; height: 58px; border: 5px solid var(--ink); border-radius: 40px 40px 8px 8px; background: #86c9bd; text-align: center; color: #fff4e0; font-size: 28px; line-height: 48px; box-shadow: inset 0 -12px #63b2a1; }
+.objekt { z-index: 1; min-height: 136px; padding: 14px 5px; background: #fff4e0; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 #26323b; }
+.objekt.karte { min-height: 150px; background: #e5f4e7; }
+.objekt:first-of-type { background: #f4d0a6; }
+.objekt:nth-of-type(3) { background: #eddcae; }
+.objekt b { font-size: clamp(15px, 3.6vw, 20px); }
+.objekt small { font-size: 13px; }
+.obj-icon { font-size: clamp(30px, 7vw, 44px); }
+.objekt.neu { border-color: var(--ink); box-shadow: 0 5px 0 var(--ink), 0 0 0 5px #e9c46a; }
+.neu-mark { background: #e9c46a; border: 2px solid var(--ink); color: var(--ink); }
+.mein-kaetzchen { z-index: 1; justify-content: center; padding: 10px 0 0; }
+.kz-fell { position: relative; width: 64px; height: 58px; border: 3px solid var(--ink); border-radius: 45% 45% 42% 42%; background: var(--fell); }
+.kz-fell::before { content: ''; position: absolute; z-index: -1; left: 0; top: -25%; width: 100%; height: 48%; background: var(--ink); clip-path: polygon(0 100%, 2% 0, 29% 42%, 71% 42%, 98% 0, 100% 100%); }
+.kz-fell::after { content: ''; position: absolute; z-index: -1; left: 7%; top: -17%; width: 86%; height: 39%; background: var(--fell); clip-path: polygon(0 100%, 2% 0, 28% 42%, 72% 42%, 98% 0, 100% 100%); }
+.kz-fell.gross { width: 120px; height: 112px; filter: drop-shadow(0 5px 0 #26323b44); }
+.kz-augen { position: absolute; top: 39%; left: 22%; width: 56%; display: flex; justify-content: space-between; }
+.kz-augen i { width: 6px; height: 9px; background: var(--ink); border-radius: 50%; }
+.kz-augen::after { content: ''; position: absolute; top: 16px; left: calc(50% - 4px); width: 8px; height: 5px; background: #f08a3c; border-radius: 2px 2px 5px 5px; }
+.kz-fell.gross .kz-augen i { width: 11px; height: 15px; }
+.kz-fell.gross .kz-augen::after { top: 28px; left: calc(50% - 6px); width: 12px; height: 8px; }
+.namensschild { border: 3px solid var(--ink); border-radius: 999px; background: #fff4e0; }
+.btn.weiterlernen { margin-top: 20px; border-radius: 18px; background: #f08a3c; font-size: 24px; line-height: 1.1; }
+.btn.weiterlernen small { max-width: 90%; line-height: 1.3; }
+
+/* Die Orte liegen an einem sichtbaren Weg. Stationsknöpfe bleiben groß und lesbar. */
+.reise-kopf { position: relative; margin: 6px 0 32px; padding: 20px 20px 14px 78px; border: 3px solid var(--ink); border-radius: 18px; background: #2a9d8f; color: #fffdf6; box-shadow: 0 5px 0 var(--ink); }
+.reise-kopf .sub { color: #fffdf6; margin-bottom: 0; }
+.reise-symbol { position: absolute; left: 16px; top: 19px; font-size: 42px; }
+.landkarte .chapter { position: relative; isolation: isolate; margin: 0 0 30px 26px; padding: 14px; border: 3px solid var(--ink); background: #fffdf6; box-shadow: 0 5px 0 #26323b35; }
+.landkarte .chapter::before { content: ''; position: absolute; left: -26px; top: 31px; bottom: -58px; border-left: 5px dashed #2a9d8f; z-index: -1; }
+.landkarte .chapter:last-of-type::before { bottom: 50%; }
+.ort-kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.ort-symbol { flex: none; display: grid; place-items: center; width: 55px; height: 55px; font-size: 30px; border: 3px solid var(--ink); border-radius: 16px; background: #e9c46a; box-shadow: 0 3px 0 var(--ink); }
+.ort-1 .ort-symbol, .ort-8 .ort-symbol { background: #a7dbd1; }
+.ort-2 .ort-symbol, .ort-9 .ort-symbol { background: #f8c393; }
+.ort-3 .ort-symbol, .ort-7 .ort-symbol { background: #dec7e7; }
+.ort-4 .ort-symbol, .ort-11 .ort-symbol { background: #b6d5aa; }
+.landkarte .chapter h2 { font-size: clamp(18px, 3.7vw, 23px); line-height: 1.2; }
+.landkarte .chapter .ch-sub { line-height: 1.35; margin: 7px 0 10px; }
+.landkarte .chapter.aktuell { border-color: #bd8215; background: #fffae8; box-shadow: 0 5px 0 var(--ink), 0 0 0 3px #e9c46a; }
+.landkarte .chapter.gold { border-color: #bd8215; }
+.progress { background: #dce8df; border: 2px solid var(--ink); height: 12px; }
+.progress > i { background: #f08a3c; }
+.group { color: var(--ink); margin-top: 16px; }
+.st-btn { border: 2px solid var(--ink); background: #fff4e0; box-shadow: 0 3px 0 var(--ink); }
+.st-btn .num { background: var(--accent); }
+.st-btn.boss { background: #fff0c1; }
+.st-btn.boss .num { color: var(--ink); background: #e9c46a; }
+.st-btn.next { border-color: var(--ink); background: #fff0c1; box-shadow: 0 3px 0 var(--ink), 0 0 0 4px #e9c46a; }
+.st-btn.locked { opacity: .68; background: #e7e8df; }
+.seitenweg { border-color: #2a9d8f; }
+
+/* Spielstationen: Dialog als Sprechfeld, Brett mit kräftigem Rand. */
+.topbar { background: #fffdf6; border-bottom: 3px solid var(--ink); }
+.topbar .back { border: 2px solid var(--ink); background: #fff4e0; }
+.counter, .timer { background: #e5f4e7; border: 2px solid var(--ink); }
+.say-row { margin: 10px 12px; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 18px; background: #fffdf6; box-shadow: 0 4px 0 #26323b33; }
+.avatar { width: 48px; height: 48px; border: 2px solid var(--ink); }
+.say { min-height: 2.5em; }
+.speak { border: 2px solid var(--ink); background: #fff4e0; }
+.board { border: 5px solid var(--ink); border-radius: 10px; box-shadow: 0 5px 0 #26323b55; }
+.tray button { border: 2px solid var(--ink); background-color: #fffdf6; }
+.actions { padding-bottom: 16px; }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { .app.station-view > .say-row { margin: 14px 12px 10px 0; } }
+@media (max-width: 420px) {
+  .home { padding: 12px; }
+  .raum { min-height: 440px; grid-template-rows: 145px 155px; gap: 6px; padding: 74px 8px 14px; }
+  .objekt, .objekt.karte { min-height: 126px; }
+  .objekt small { font-size: 12px; }
+  .landkarte .chapter { margin-left: 18px; padding: 12px; }
+  .landkarte .chapter::before { left: -18px; }
+  .reise-kopf { padding-left: 65px; }
+  .reise-symbol { left: 12px; font-size: 34px; }
+}
+
+/* ===== Handyansicht (Prüfung 13.12.): nichts Wichtiges unter dem Bildschirmrand, keine Überdeckungen ===== */
+/* Kätzchen: nie stauchen; Ohren auch auf den Wahlknöpfen sichtbar */
+.kz-fell { flex-shrink: 0; }
+.kz-btn { isolation: isolate; } /* sonst verschwinden die Ohren hinter dem Knopf */
+/* Fenster etwas kleiner, damit „Neu!“ an Landkarte und Regal frei steht */
+.zimmer-fenster { top: 10px; width: 88px; height: 46px; line-height: 34px; font-size: 22px; box-shadow: inset 0 -9px #63b2a1; }
+/* Szenen: „Weiter“ rutscht beim Umbrechen nach oben, nicht „Überspringen“ */
+.scene-card .row { flex-wrap: wrap-reverse; }
+@media (max-width: 420px) {
+  /* Sprechblase in der Szene: Name neben dem Bild, Text über die ganze Breite */
+  .bubble { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "av name sp" "text text text"; align-items: center; column-gap: 10px; row-gap: 6px; }
+  .bubble > .avatar { grid-area: av; width: 38px; height: 38px; font-size: 16px; }
+  .bubble > div { display: contents; }
+  .bubble b { grid-area: name; }
+  .bubble p { grid-area: text; margin: 0; }
+  .bubble > .speak { grid-area: sp; width: 40px; height: 40px; font-size: 18px; }
+  /* Sprechfeld in den Stationen: mehr Platz für den Text */
+  .say-row { margin: 8px; padding: 8px 10px; }
+  .say-row .avatar { width: 38px; height: 38px; font-size: 16px; }
+  .say-row .speak { width: 40px; height: 40px; font-size: 18px; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .scene-pic { height: min(30vh, calc((min(100vw, 520px) - 60px) * .75)); }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  /* kleines Handy (z. B. iPhone SE 1. Gen.): Zimmer kompakter, damit „Weiterlernen“ sichtbar bleibt */
+  .home { padding-top: 8px; }
+  .zimmer-kopf { margin: 0 0 8px; }
+  .raum { min-height: 0; grid-template-rows: 128px auto; padding-top: 64px; padding-bottom: 12px; }
+  .mein-kaetzchen { padding-top: 30px; }
+  .objekt, .objekt.karte { min-height: 120px; padding: 8px 4px; }
+  .obj-icon { font-size: 28px; }
+  .kz-fell.gross { width: 92px; height: 86px; }
+  .kz-fell.gross .kz-augen i { width: 9px; height: 12px; }
+  .kz-fell.gross .kz-augen::after { top: 21px; left: calc(50% - 5px); width: 10px; height: 7px; }
+  .btn.weiterlernen { margin-top: 12px; min-height: 66px; }
+  .actions { padding-top: 8px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Handy quer: Zimmer links, „Weiterlernen“ rechts daneben */
+  .home.zimmer { display: grid; grid-template-columns: minmax(0, 1fr) 170px; column-gap: 14px; align-items: center; padding-top: 8px; padding-bottom: 8px; }
+  .zimmer-kopf { grid-column: 1 / -1; margin: 0 0 6px; }
+  .zimmer-kopf h1 { font-size: 26px; }
+  .raum { min-height: 0; margin: 0; grid-template-rows: 100px auto; gap: 8px; padding: 52px 10px 10px; }
+  .zimmer-fenster { width: 72px; height: 36px; top: 8px; line-height: 26px; font-size: 18px; }
+  .objekt, .objekt.karte { min-height: 96px; padding: 6px 4px; }
+  .obj-icon { font-size: 26px; }
+  .kz-fell.gross { width: 72px; height: 66px; }
+  .kz-fell.gross .kz-augen i { width: 8px; height: 11px; }
+  .kz-fell.gross .kz-augen::after { top: 18px; left: calc(50% - 5px); width: 10px; height: 6px; }
+  .mein-kaetzchen { padding-top: 20px; }
+  .btn.weiterlernen { margin: 0; min-height: 150px; font-size: 22px; padding: 10px; }
+  /* Szenen quer: Bild niedriger */
+  .scene-pic { height: 26vh; }
+  .scene-card { max-width: 600px; }
+}
+
+/* Umwandlung: Figur als Bild auf dem Knopf (Lehrkraft 14.12.) */
+.umw-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 10px; }
+.umw-fig { width: 44px; height: 44px; background-size: contain; background-repeat: no-repeat; background-position: center; display: block; }
+.umw-glyph::before { content: attr(data-g); font-size: 38px; line-height: 44px; display: block; text-align: center; }
+/* Schach sichtbar machen (Lehrkraft 14.12.): König im Schach pulsiert rot */
+.sq.m-schach { animation: schach-puls .5s ease-in-out 4 alternate; }
+@keyframes schach-puls { from { box-shadow: inset 0 0 0 0 rgba(192, 57, 43, 0); } to { box-shadow: inset 0 0 0 6px rgba(192, 57, 43, .95); background-color: rgba(231, 76, 60, .55); } }
+@media (prefers-reduced-motion: reduce) { .sq.m-schach { animation: none; box-shadow: inset 0 0 0 6px rgba(192, 57, 43, .95); } }
+/* ----- Figuren-Wippe (Fischmarkt, Lehrkraft 14.12.) ----- */
+.wippe-feld { display: flex; justify-content: center; width: 100%; padding: 6px 0 2px; }
+.wippe { position: relative; width: min(320px, 86vw); height: 150px; }
+.wippe-balken { position: absolute; left: 0; right: 0; top: 76px; height: 12px; border-radius: 6px; background: #d9d2c4; border: 3px solid var(--ink, #22303a); box-sizing: border-box; transition: transform .6s cubic-bezier(.3, 1.4, .6, 1); transform-origin: 50% 50%; }
+.wippe-platz { position: absolute; bottom: 9px; width: 62px; height: 62px; display: flex; align-items: flex-end; justify-content: center; }
+.wippe-platz.links { left: 6px; } .wippe-platz.rechts { right: 6px; }
+.wippe-frage { width: 48px; height: 48px; border-radius: 50%; border: 3px dashed var(--ink, #22303a); display: flex; align-items: center; justify-content: center; font-size: 26px; background: #fff; margin-bottom: 4px; }
+.wippe-bock { position: absolute; left: calc(50% - 22px); top: 86px; width: 44px; height: 56px; background: #c8413a; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+.wippe-wahl { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.wippe-wahl { flex-wrap: nowrap; gap: min(8px, 1.6vw); }
+.btn.wippe-fig { width: min(64px, 17vw); height: min(64px, 17vw); min-width: 0; padding: 2px; display: flex; align-items: center; justify-content: center; }
+.btn.wippe-fig .fm-fig { width: 80% !important; height: 80% !important; }
+.btn.wippe-fig.fertig { pointer-events: none; }
+.btn.wippe-fig.passt { box-shadow: 0 0 0 4px #2e7d4f; }
+.btn.wippe-fig[aria-pressed="true"] { outline: 4px solid var(--gold, #d4a017); outline-offset: 1px; }
+.btn.wippe-fig.passt { background: #e3f1e7; } .btn.wippe-fig.passt-nicht { opacity: .45; }
+
+/* Karte (Lehrkraft 14.12., nur optisch): Hauptweg links, Seitenweg mit allen freiwilligen Stationen rechts */
+.wege { display: block; }
+.wege.mit-seitenweg { display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 0 22px; align-items: start; }
+.wege .seitenweg { border-left: 3px dashed var(--line); padding: 4px 0 4px 14px; margin-top: 10px; }
+.sw-gruppe { margin: 8px 0 4px; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+@media (max-width: 640px) {
+  .wege.mit-seitenweg { display: block; }
+  .wege .seitenweg { border-left: 0; border-top: 3px dashed var(--line); padding: 8px 0 0; margin-top: 14px; }
+}
+
+/* ===== Dorfkarte Kapitel 1 (Lehrkraft 18.12.2026, nach dem Prototyp „Karte1“) ===== */
+.app.kd-view { max-width: 1180px; }
+.kd { display: flex; flex-direction: column; min-height: 100vh; background: #F6EBDD; color: #4A2A14; }
+.kd-kopf { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #A8542A; color: #FFF8EE; position: sticky; top: 0; z-index: 3; }
+.kd-kopf .kd-zurueck { width: auto; height: auto; padding: 8px 14px; border-radius: 22px; border: 0; background: #FFF8EE; color: #4A2A14; font-weight: 800; }
+.kd-titel { flex: 1; font-weight: 800; font-size: 20px; }
+.kd-summe { font-weight: 800; font-size: 16px; white-space: nowrap; }
+.kd-dorf { padding: 20px 16px 28px; }
+.kd-dorf h1 { margin: 0; font-size: 30px; line-height: 1.15; }
+.kd-dorf p { margin: 8px 0 18px; font-size: 18px; }
+.kd-kacheln { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 640px) { .kd-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .kd-titel { font-size: 16px; } }
+.kd-kachel { min-height: 150px; border-radius: 22px; border: 4px solid #4A2A14; background: #FFFDF8; color: #4A2A14; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 6px 0 #4A2A14; padding: 8px; }
+.kd-kachel b { font-size: 21px; }
+.kd-kachel small { font-size: 14px; font-weight: 700; }
+.kd-kachel.zu { border-color: #C9BBA4; background: #EDE3D3; color: #9A8A74; box-shadow: 0 6px 0 #C9BBA4; cursor: default; }
+.kd-kachel.jetzt, .kd-stein.jetzt, .kd-abs.jetzt, .kd-bruecke.jetzt { animation: kd-puls 1.6s ease-in-out infinite; }
+.kd-fig { font-size: 52px; line-height: 1; }
+.kd-fig-svg { color: currentColor; } .kd-fig-svg svg { width: 52px; height: 52px; }
+.kd-fenster { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+.kd-rahmen { position: relative; overflow: hidden; margin: 0 auto; }
+.kd-welt { position: absolute; left: 0; top: 0; width: 7200px; height: 756px; transform-origin: 0 0; }
+.kd-boden { position: absolute; left: 0; top: 0; }
+.kd-welt button { position: absolute; font-family: inherit; line-height: 1; }
+.kd-land-name { position: absolute; display: flex; flex-direction: column; pointer-events: none; }
+.kd-land-name b { font-size: 34px; font-weight: 800; line-height: 1; }
+.kd-land-name small { font-size: 16px; font-weight: 700; color: #6B5A40; margin-top: 6px; }
+.kd-hafen b { font-size: 26px; color: #2F5A78; } .kd-hafen small { color: #2F5A78; }
+.kd-stein { border-radius: 50%; border: 4px solid #4A2A14; background: #E9DCC6; color: #4A2A14; font-weight: 800; font-size: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 0 #4A2A14; padding: 0; z-index: 1; }
+.kd-stein.spaeter { background: #E9DCC6; color: #9A8A74; }
+.kd-stein.jetzt { background: #FFFDF8; color: #4A2A14; box-shadow: 0 6px 0 #4A2A14, 0 0 0 12px rgba(242, 179, 61, .45); }
+.kd-stein.fertig { background: #F2B33D; color: #4A2A14; }
+.kd-stein.zu { background: #D8CCB8; color: #9A8A74; }
+.kd-name { position: absolute; width: 160px; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.15; pointer-events: none; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+.kd-name.zu { color: #9A8A74; }
+/* Hafenkarte: Stufen eines Steins als Punkte, Namen auf dem Wasser lesbar */
+.kd-stufen { position: absolute; width: 120px; display: flex; justify-content: center; gap: 1px; pointer-events: none; }
+.kd-stufen i { width: 25px; height: 25px; color: #FFF6E2; filter: drop-shadow(0 1px 0 rgba(40, 20, 5, .45)); } .kd-stufen i svg { display: block; width: 100%; height: 100%; } .kd-stufen i.da { color: #F9BE2E; } .kd-stufen i.dran { color: #6FD3C3; } .kd-stufen.zu { opacity: .6; }
+.kd-wahl { display: grid; gap: 8px; margin: 12px 0; } .kd-wahl .btn { width: 100%; }
+.kd-sterne { position: absolute; width: 96px; text-align: center; font-size: 20px; letter-spacing: 1px; color: #D99A1E; font-weight: 800; pointer-events: none; }
+.kd-kasten { border-radius: 18px; border: 3px dashed; background: #FFF6E2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; color: #4A2A14; }
+.kd-kasten b { font-size: 17px; } .kd-kasten small { font-size: 13px; font-weight: 700; color: #6B4A30; }
+.kd-kasten.fertig { background: #FBE3A0; }
+.kd-abs.zu { opacity: .55; }
+.kd-kasten.zu { background: #E6DBC8; }
+.kd-renn { border: 0; background: transparent; padding: 0; }
+.kd-renn > svg { position: absolute; left: 0; top: 0; }
+.kd-renn-text { position: absolute; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #2F4A1A; }
+.kd-renn-text b { font-size: 20px; line-height: 1; } .kd-renn-text small { font-size: 12px; font-weight: 800; color: #3E5A26; text-align: center; }
+.kd-bruecke { width: 128px; height: 60px; border-radius: 14px; border: 4px solid #7A4E2A; background: #E6DBC8; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0; color: #4A2A14; font-weight: 800; font-size: 16px; z-index: 1; }
+.kd-bruecke.auf { background: #FBE3A0; }
+.kd-bruecke-zeile { position: absolute; width: 188px; text-align: center; font-size: 13px; font-weight: 800; color: #6B4A30; pointer-events: none; }
+.kd-katze { position: absolute; width: 58px; height: 58px; pointer-events: none; z-index: 2; transition: left .5s, top .5s; }
+.kd-nebel { position: absolute; top: 0; height: 756px; background: #F6EBDD; opacity: .8; pointer-events: none; z-index: 2; }
+.kd-mira { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px 18px; max-width: 760px; margin: 0 auto; width: 100%; }
+.kd-mira .avatar { width: 56px; height: 56px; flex: none; font-size: 24px; display: inline-flex; align-items: center; justify-content: center; }
+.kd-blase { flex: 1; background: #FFFDF8; border: 3px solid #4A2A14; border-radius: 16px; padding: 8px 14px; box-shadow: 0 4px 0 #4A2A14; }
+.kd-blase b { font-size: 12px; color: #6B3FA0; text-transform: uppercase; letter-spacing: .6px; }
+.kd-blase p { margin: 2px 0 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.kd-welt .wackeln { animation: kd-wackeln .4s; }
+@keyframes kd-puls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes kd-wackeln { 0%, 100% { translate: 0; } 25% { translate: -6px; } 75% { translate: 6px; } }
+@media (prefers-reduced-motion: reduce) { .kd-kachel.jetzt, .kd-stein.jetzt, .kd-abs.jetzt, .kd-bruecke.jetzt { animation: none; } .kd-katze { transition: none; } }
+.btn.kd-rein { width: 100%; margin: 4px 0 10px; font-size: 18px; }
+.kd-liste > summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 2px 0 8px; }
+
+/* ===== Landkarte über den ganzen Bildschirm (Lehrkraft 18.12.2026, Prototyp „Weltkarte“) ===== */
+.app.wk-view { max-width: 1400px; }
+.landkarte.mit-weltkarte { padding: 0 0 16px; }
+.landkarte.mit-weltkarte > :not(.wk-kopf):not(.weltkarte) { margin-left: 16px; margin-right: 16px; }
+.wk-kopf { margin-bottom: 0; }
+.wk-unter { flex: 1; font-weight: 700; font-size: 15px; opacity: .95; }
+@media (max-width: 640px) { .wk-unter { display: none; } }
+.weltkarte { position: relative; overflow: hidden; background: #EAF0D8; margin-bottom: 14px; }
+.wk-flaeche { position: absolute; top: 0; transform-origin: 0 0; color: #4A2A14; }
+.wk-zoom { animation: wk-zoom .7s cubic-bezier(.3, .9, .3, 1) both; }
+@keyframes wk-zoom { 0% { opacity: .3; clip-path: inset(18% 30% 45% 30% round 24px); } 100% { opacity: 1; clip-path: inset(-60px -60px -60px -60px round 0); } }
+.wk-boden { position: absolute; left: 0; top: 0; }
+.wk-ort { position: absolute; width: 100px; height: 100px; border-radius: 50%; border: 0; background: transparent; box-shadow: none; padding: 0; z-index: 1; cursor: pointer; }
+/* 2,5D (Lehrkraft 21.12.): Bauwerke auf Inseln in .wk-bauten; der Knopf liegt unsichtbar darüber, das Wappen zeigt das Symbol */
+.wk-bauten { position: absolute; left: 0; top: 0; pointer-events: none; }
+.wk-bau.zu { filter: grayscale(.9) brightness(1.12) contrast(.7); }
+.wk-glanz { animation: wk-glanz 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes wk-glanz { 0%, 100% { opacity: .95; } 50% { opacity: .25; } }
+.wk-wimpel { animation: wk-wimpel 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 0 50%; }
+@keyframes wk-wimpel { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.8) skewY(4deg); } }
+.wk-nebel { animation: wk-nebel 6s ease-in-out infinite; }
+@keyframes wk-nebel { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+.wk-wappen { position: absolute; right: -6px; top: -8px; width: 38px; height: 38px; border-radius: 50%; background: #FFFDF8; border: 3px solid #4A2A14; box-shadow: 0 3px 0 #4A2A14; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.wk-ort.fertig .wk-wappen { background: #DDE2EA; }
+.wk-ort.gold .wk-wappen { background: #F2B33D; box-shadow: 0 3px 0 #4A2A14, 0 0 0 4px #FFE08A; }
+.wk-ort.zu { cursor: default; } .wk-ort.zu .wk-wappen { background: #E2D8C6; font-size: 16px; }
+.wk-ort.jetzt .wk-wappen { animation: wk-hupf 1.4s ease-in-out infinite; }
+@keyframes wk-hupf { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes wk-puls { 0%, 100% { box-shadow: 0 6px 0 #4A2A14, 0 0 0 6px #F2B33D; } 50% { box-shadow: 0 6px 0 #4A2A14, 0 0 0 16px rgba(242, 179, 61, .35); } }
+.wk-schild { position: absolute; width: 180px; text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 1; }
+.wk-schild b { background: #FFFDF8; border: 2px solid #4A2A14; border-radius: 10px; padding: 2px 8px; font-size: 15px; line-height: 1.2; }
+.wk-schild small { font-size: 13px; font-weight: 800; color: #9A8A74; }
+.wk-schild small.ok { color: #3E7A2E; } .wk-schild small.weiter { color: #A8542A; }
+.wk-schild.zu b { opacity: .6; }
+.wk-katze { position: absolute; width: 52px; height: 52px; pointer-events: none; z-index: 2; filter: drop-shadow(0 5px 0 rgba(74, 42, 20, .25)); }
+.wk-hinweis { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(560px, 90%); background: #FFFDF8; border: 3px solid #4A2A14; border-radius: 16px; box-shadow: 0 5px 0 #4A2A14; padding: 10px 16px; font-size: 17px; font-weight: 700; text-align: center; color: #4A2A14; z-index: 3; }
+.wackeln { animation: kd-wackeln .4s; }
+@media (prefers-reduced-motion: reduce) { .wk-zoom, .wk-ort.jetzt .wk-wappen, .wk-stein.jetzt, .wk-glanz, .wk-wimpel, .wk-nebel { animation: none; } }
+/* Kapitelseite: der Lernpfad eines Kapitels */
+.wk-kapitel { background: #F6EBDD; color: #4A2A14; min-height: 100vh; }
+.wk-held { display: flex; align-items: center; gap: 14px; padding: 16px; }
+.wk-held h1 { margin: 0; font-size: 28px; line-height: 1.1; }
+.wk-held p { margin: 4px 0 0; font-weight: 700; color: #6B5A40; }
+.wk-held-symbol { width: 72px; height: 72px; flex: none; border-radius: 50%; background: #FFFDF8; border: 4px solid #4A2A14; display: flex; align-items: center; justify-content: center; font-size: 38px; }
+.wk-pfad-rahmen { display: flex; gap: 16px; padding: 0 16px; align-items: flex-start; }
+.wk-pfad { position: relative; flex: 1; min-width: 0; }
+.wk-pfad-weg { position: absolute; left: 0; top: 0; }
+.wk-stein { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 4px solid #4A2A14; background: #E9DCC6; color: #4A2A14; box-shadow: 0 5px 0 #4A2A14; font-weight: 800; font-size: 24px; padding: 0; z-index: 1; }
+.wk-stein.fertig { background: #F2B33D; }
+.wk-stein.zu { background: #D8CCB8; color: #9A8A74; font-size: 20px; cursor: default; }
+.wk-stein.jetzt { background: #FFFDF8; animation: wk-puls 1.4s ease-in-out infinite; }
+.wk-stein-name { position: absolute; text-align: center; font-size: 13px; font-weight: 800; line-height: 1.2; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
+.wk-stein-name small { color: var(--muted); font-weight: 700; } .wk-stein-name i { font-style: normal; color: #D99A1E; font-size: 15px; }
+.wk-seite { width: 260px; flex: none; border-left: 3px dashed #C9A46E; padding-left: 16px; display: flex; flex-direction: column; gap: 10px; }
+.wk-seite-titel { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: #8A6440; }
+.wk-bonus { text-align: left; padding: 10px 12px; border-radius: 14px; border: 3px dashed #9C7A52; background: #FFF6E2; font-weight: 800; font-size: 15px; color: #4A2A14; }
+.wk-bonus.fertig { background: #FBE3A0; } .wk-bonus.zu { opacity: .55; cursor: default; } .wk-bonus i { font-style: normal; color: #D99A1E; }
+@media (max-width: 760px) { .wk-pfad-rahmen { flex-direction: column; align-items: stretch; } .wk-pfad { flex: none; width: 100%; } .wk-seite { width: 100%; border-left: 0; border-top: 3px dashed #C9A46E; padding: 12px 0 0; } }
+.wk-werkzeuge { padding: 8px 16px 20px; }
+.kapitel-liste > summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 8px 0; }
+/* Stern der fünf Orden (Lehrkraft 19.12.): Sternorte und Turniertor */
+.wk-ort.stern.fertig .wk-wappen { border-color: #8E6212; }
+/* Turniertor in der Mitte des Sterns (Lehrkraft 19.12.) */
+.wk-tor { position: absolute; width: 92px; height: 92px; border: 0; background: transparent; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; z-index: 1; padding: 0; }
+
+.wk-tor small { font-size: 15px; font-weight: 800; color: #4A2A14; background: #FFFDF8; border: 2px solid #4A2A14; border-radius: 10px; padding: 0 8px; margin-bottom: -26px; }
+.wk-tor.offen small { background: #F2B33D; }
+.trainingsweg-titel { margin: 22px 0 4px; font-size: 20px; }
+
+/* Turnierbaum des K.-o.-Turniers (Lehrkraft 20.12.) */
+.turnierbaum { display: flex; gap: 14px; align-items: center; justify-content: safe center; margin: 10px auto 14px; max-width: 760px; flex-wrap: nowrap; overflow-x: auto; }
+.tb-runde { display: flex; flex-direction: column; gap: 8px; min-width: 150px; }
+.tb-runde > b { text-align: center; font-size: 14px; color: #6B5A40; }
+.tb-spiel { display: flex; flex-direction: column; border: 2px solid #C9A46E; border-radius: 10px; background: #FFF8E8; overflow: hidden; }
+.tb-spiel span { padding: 4px 10px; font-size: 15px; }
+.tb-spiel span + span { border-top: 1px solid #E5D3AE; }
+.tb-sieg { font-weight: 800; background: #FFE08A; }
+.tb-raus { color: #9A8B74; text-decoration: line-through; }
+.tb-pokal { font-size: 40px; text-align: center; }
+@media (max-width: 520px) {
+  .turnierbaum { gap: 6px; justify-content: flex-start; }
+  .tb-runde { min-width: 0; flex: 1 1 0; }
+  .tb-spiel span { padding: 3px 5px; font-size: 12px; }
+  .tb-runde > b { font-size: 11px; }
+  .tb-pokal { font-size: 28px; }
+}
+
+/* Erinnerungsstücke im Schrank (Lehrkraft 21.12.): das Kätzchen trägt Geschenke der Orte (Kopf, Augen, Hals, Pfote) */
+.kz-fell { container-type: inline-size; }
+.kz-trage { position: absolute; left: 50%; transform: translateX(-50%); line-height: 1; pointer-events: none; z-index: 2; filter: drop-shadow(0 1px 0 rgba(38, 50, 59, .35)); }
+.kz-trage svg { display: block; }
+.kz-trage.kopf { top: -62%; font-size: 54cqw; }
+.kz-trage.augen { top: 20%; font-size: 64cqw; }
+.kz-trage.hals { bottom: -19%; font-size: 30cqw; }
+.mein-kaetzchen .namensschild { position: relative; z-index: 3; }
+.kz-trage.pfote { left: auto; right: -46%; bottom: -6%; transform: rotate(-12deg); font-size: 42cqw; }
+.schrank-vorschau { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 46px 0 8px; }
+.schrank-vorschau small { font-weight: 700; color: var(--muted); text-align: center; }
+.schrank-titel { font-size: 19px; margin: 18px 0 8px; } .schrank-titel small { color: var(--muted); font-size: 15px; }
+.schrank-faecher { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.schrank-fach { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px; border: 3px solid var(--ink, #26323b); border-radius: 16px; background: #fffdf8; box-shadow: 0 4px 0 var(--ink, #26323b); color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.schrank-fach b { font-size: 14px; line-height: 1.15; } .schrank-fach small { font-size: 12px; color: var(--muted); font-weight: 700; }
+.schrank-fach .fach-symbol { font-size: 34px; line-height: 1.1; height: 38px; display: flex; align-items: center; }
+.schrank-fach.an { background: #fbe3a0; } .schrank-fach.an small { color: #7a5a12; }
+.schrank-fach.leer { border-style: dashed; box-shadow: none; background: transparent; opacity: .6; cursor: default; }
+.schrank-fach.leer .fach-symbol { font-weight: 800; color: var(--muted); }
+.schrank-fach .neu-mark { position: absolute; top: -10px; right: -6px; }
+.orden-gross.geschenk svg { width: 1em; height: 1em; }
+
+/* Lange Erklärungen auf kurzen Seiten (Lehrkraft 21.12., Fable D11 Variante 1) */
+.intro-seite { display: flex; justify-content: center; gap: 8px; margin: 6px 0 0; }
+.intro-seite i { width: 10px; height: 10px; border-radius: 50%; background: #d8ccb8; }
+.intro-seite i.an { background: var(--ink, #26323b); }
+
+/* Dorfkarte: Steine 0–5 je Figur (Lehrkraft 21.12.) */
+.kd-stein { position: absolute; }
+.kd-stein .kd-nr { position: absolute; right: -6px; bottom: -6px; width: 24px; height: 24px; border-radius: 50%; background: #FFFDF8; border: 3px solid #4A2A14; font-size: 13px; line-height: 18px; text-align: center; font-weight: 800; color: #4A2A14; }
+.kd-stein.dunkel { background: #5A4668; color: #EDE3F4; }
+.kd-stein.dunkel.jetzt { background: #6E5880; }
+.kd-stein.dunkel.fertig { background: #F2B33D; }
+.kd-stein.zu svg { opacity: .55; }
+.kd-renn.bonus { filter: drop-shadow(0 0 0 rgba(242, 179, 61, 0)); }
+.kd-renn.lockt { animation: kd-lockt 2.2s ease-in-out infinite; }
+@keyframes kd-lockt { 0%, 100% { filter: drop-shadow(0 0 0 rgba(242, 179, 61, 0)); transform: rotate(0); } 50% { filter: drop-shadow(0 0 14px rgba(242, 179, 61, .95)); transform: rotate(-1.2deg); } }
+.kd-bonus-band { position: absolute; left: 50%; top: -16px; transform: translateX(-50%) rotate(-3deg); white-space: nowrap; background: #F2B33D; color: #4A2A14; border: 3px solid #4A2A14; border-radius: 12px; padding: 2px 10px; font-weight: 800; font-size: 14px; box-shadow: 0 3px 0 #4A2A14; }
+.kd-renn.zu .kd-bonus-band { background: #E2D8C6; }
+.kd-kasten.lockt { animation: kd-lockt 2.2s ease-in-out infinite; } .kd-kasten.zu .kd-bonus-band { background: #E2D8C6; }
+/* Gebäude auf der Karte (24.12.: Brezels Backhaus): Bild mit Schild statt Kasten */
+.kd-haus { border: 0; background: none; padding: 0; color: #4A2A14; }
+.kd-haus img { display: block; width: 100%; height: calc(100% - 68px); object-fit: contain; object-position: center bottom; filter: drop-shadow(0 6px 4px rgba(74, 42, 20, .28)); }
+.kd-haus-schild { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; background: #FFF6E2; border: 3px solid #4A2A14; border-radius: 12px; padding: 2px 12px 4px; box-shadow: 0 3px 0 #4A2A14; }
+.kd-haus-schild b { font-size: 17px; line-height: 1.2; } .kd-haus-schild small { font-size: 13px; font-weight: 700; color: #6B4A30; line-height: 1.2; }
+.kd-haus.fertig .kd-haus-schild { background: #FBE3A0; } .kd-haus.zu .kd-haus-schild { background: #E6DBC8; } .kd-haus.zu img { filter: grayscale(.7); }
+.kd-haus.lockt { animation: kd-lockt 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kd-haus.lockt { animation: none; } .kd-kasten.lockt { animation: none; } .kd-renn.lockt { animation: none; filter: drop-shadow(0 0 10px rgba(242, 179, 61, .9)); } }
+
+/* ===== Das große Pferderennen (neu 23.12.): Rundkurs um den Teich, hochkant 10 x 12, im Querformat gedreht 12 x 10 ===== */
+.pr-bahn { --pf: clamp(32px, min(calc((100vw - 18px) / 10), calc((100vh - 248px) / 12)), 70px); display: flex; justify-content: center; padding: 8px 0; }
+@supports (height: 100svh) { .pr-bahn { --pf: clamp(32px, min(calc((100vw - 18px) / 10), calc((100svh - 248px) / 12)), 70px); } }
+.pr-brett { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(10, var(--pf)); grid-template-rows: repeat(12, var(--pf)); touch-action: manipulation; }
+.pr-f, .pr-rand { grid-row: var(--hz); grid-column: var(--hs); }
+.pr-rand { box-shadow: 0 0 0 8px #6B3F1E, 0 7px 0 7px #4A2A14; border-radius: 4px; background: #6B3F1E; } .pr-rand.innen { box-shadow: 0 0 0 3px #4A2A14; background: #4A2A14; }
+.pr-f { position: relative; border: 0; border-radius: 0; padding: 0; margin: 0; background: var(--sq-light); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23D9B97F' stroke-width='1.4' opacity='.55'%3E%3Cpath d='M0 14Q50 6 100 15T160 12M0 38Q40 46 90 36T160 42M0 66Q60 58 110 68T160 64M0 92Q50 100 100 90T160 95M0 120Q40 112 95 122T160 117M0 146Q60 152 110 143T160 148'/%3E%3C/g%3E%3C/svg%3E"); background-size: 200% 200%; cursor: pointer; min-width: 0; min-height: 0; -webkit-appearance: none; appearance: none; }
+/* Lehrkraft 26.12.: Das Brett muss klar als Schachbrett zu erkennen sein, trotz der anderen Form: dieselben Holzfelder wie überall, die Wiese liegt außen */
+.pr-f.dunkel { background: var(--sq-dark); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%239A6A3C' stroke-width='1.6' opacity='.6'%3E%3Cpath d='M12 0Q20 50 11 100T15 160M40 0Q32 40 42 90T37 160M68 0Q76 60 66 110T70 160M96 0Q88 50 98 100T93 160M122 0Q130 40 120 95T125 160M148 0Q141 60 150 110T145 160'/%3E%3C/g%3E%3C/svg%3E"); background-size: 200% 200%; }
+/* Lehrkraft 26.12.: Auf den vier Zielfeldern steht Z-I-E-L, ein Buchstabe je Feld; hell und dunkel wechseln weiter */
+.pr-f.linie, .pr-f.linie.dunkel { background: #8E2433; box-shadow: inset 0 4px 0 #E9B44C, inset 0 -4px 0 #E9B44C; } .pr-f.linie.hell { background: #D9604F; }
+.pr-f.linie::before { content: attr(data-ziel); position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: calc(var(--pf) * .62); line-height: 1; color: #FFF3CF; text-shadow: 0 2px 0 #4A1420, 0 0 3px #4A1420; pointer-events: none; }
+.pr-teich { grid-row: 4 / span 6; grid-column: 5 / span 2; position: relative; background: #8DB64C url(bilder/rennen-teich-hoch.webp?v=1) center / 100% 100%; box-shadow: inset 0 0 0 3px #FFFDF6, inset 0 0 0 4px rgba(74, 42, 20, .35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4%; box-sizing: border-box; z-index: 1; pointer-events: none; min-width: 0; min-height: 0; }
+.pr-teich > * { position: relative; }
+.pr-hilfe { grid-row: 1; grid-column: 1 / span 2; align-self: start; justify-self: start; margin: -2px 0 0 -4px; width: calc(var(--pf) * 2 - 10px); height: calc(var(--pf) - 10px); padding: 0; border: 3px solid #4A2A14; border-radius: 999px; background: #D8F1C4; color: #2E1A0C; font: inherit; font-weight: 700; font-size: clamp(12px, calc(var(--pf) * .4), 24px); line-height: 1; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: .35em; cursor: pointer; box-shadow: 0 3px 0 #4A2A14; z-index: 2; }
+.pr-hilfe i { width: .85em; height: .85em; border-radius: 50%; border: .18em solid #1F6B3A; background: #FFFDF6; box-sizing: border-box; } .pr-hilfe.aus i { border-color: #A08D76; background: none; border-style: dashed; }
+.pr-hilfe.aus { background: #FFF6E2; color: #7A6248; }
+.pr-brunnen { width: calc(var(--pf) * 1.38); height: auto; order: 1; filter: drop-shadow(0 3px 2px rgba(10, 60, 70, .35)); }
+.pr-stand { --weg: 0; position: relative; display: grid; place-items: center; width: calc(var(--pf) * 1.24); height: calc(var(--pf) * 1.24); border-radius: 50%; box-sizing: border-box; background: conic-gradient(#FFC93C calc(var(--weg) * 1%), #FFF8E8 0); border: 2px solid #4A2A14; box-shadow: 0 3px 5px rgba(10, 50, 60, .4); transform: scale(.8); transition: transform .2s; } .pr-stand.b { order: 2; }
+.pr-kopf { width: 78%; height: 78%; border-radius: 50%; border: 2px solid #4A2A14; box-sizing: border-box; background-color: #FFE88C; }
+.pr-kranz { position: absolute; left: 50%; top: 50%; width: 168%; max-width: none; transform: translate(-50%, -50%); display: none; }
+.pr-kruemel { background: #FFF6E2 url(bilder/kopf-kruemel.png?v=2) center / cover no-repeat; }
+.pr-teich[data-dran="w"] .pr-stand.w, .pr-teich[data-dran="b"] .pr-stand.b { transform: none; box-shadow: 0 0 0 3px #FFFDF6, 0 0 12px 5px rgba(255, 214, 84, .85); }
+.pr-teich[data-sieger="w"] .w .pr-kranz, .pr-teich[data-sieger="b"] .b .pr-kranz { display: block; animation: pr-kranz .5s ease-out both; } @keyframes pr-kranz { from { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(-20deg); } }
+.pr-heu, .pr-karotte { position: absolute; left: 3%; top: 8%; width: 94%; height: 84%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(80, 45, 10, .4)); }
+.pr-karotte { left: 8%; top: 5%; width: 84%; height: 88%; animation: pr-wippt 1.8s ease-in-out infinite; }
+.pr-pfeil { position: absolute; left: 24%; top: 22%; width: 52%; height: 56%; background: rgba(74, 42, 20, .3); -webkit-clip-path: polygon(50% 0, 100% 42%, 100% 60%, 50% 20%, 0 60%, 0 42%, 50% 0, 50% 40%, 0 82%, 0 100%, 50% 60%, 100% 100%, 100% 82%, 50% 40%); clip-path: polygon(50% 0, 100% 42%, 100% 60%, 50% 20%, 0 60%, 0 42%, 50% 0, 50% 40%, 0 82%, 0 100%, 50% 60%, 100% 100%, 100% 82%, 50% 40%); transform: rotate(var(--dreh)); }
+.pr-pferd { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; z-index: 2; display: block; }
+.pr-pferd::before { content: ''; position: absolute; left: 4%; bottom: -2%; width: 92%; height: 44%; border-radius: 50%; background: radial-gradient(closest-side, rgba(60, 30, 8, .5), rgba(60, 30, 8, .25) 60%, transparent); box-sizing: border-box; }
+.pr-pferd.um .pr-tier { transform: scaleX(-1); }
+.pr-tier { position: absolute; left: -4%; bottom: 3%; width: 108%; height: 118%; object-fit: contain; object-position: 50% 100%; }
+.pr-reiter { position: absolute !important; right: -7%; bottom: -5%; width: 44%; height: 44%; border-radius: 50%; border: 2px solid #4A2A14; background-color: #FFF6E2; box-sizing: border-box; }
+.pr-f.fliegt { z-index: 5; } .pr-f[data-p="N"], .pr-f[data-p="n"] { z-index: 3; }
+.pr-f.dunkel .pr-pfeil { background: rgba(255, 246, 226, .5); }
+.pr-f.sel .pr-pferd::before { left: -4%; bottom: -8%; width: 108%; height: 66%; background: radial-gradient(closest-side, rgba(255, 246, 200, .95), rgba(255, 214, 84, .9) 72%, #FFFDF6 74%, #FFFDF6 86%, #4A2A14 88%, transparent 90%); }
+.pr-f.bereit .pr-pferd { animation: pr-wippt 1.1s ease-in-out infinite; }
+@keyframes pr-wippt { 50% { transform: translateY(-7%); } }
+.pr-f.jubelt .pr-pferd { animation: pr-jubel .4s ease-in-out 3 .4s; }
+.pr-staub { position: absolute; left: 50%; bottom: 8%; width: 12%; height: 12%; margin: 0 0 0 -6%; border-radius: 50%; opacity: 0; pointer-events: none; z-index: 1; animation: pr-staub .42s ease-out .36s both; }
+@keyframes pr-staub { 0% { opacity: .95; box-shadow: 0 0 0 1px #D6E89A, 0 0 0 1px #D6E89A, 0 0 0 1px #A9CC6A, 0 0 0 1px #A9CC6A; } 100% { opacity: 0; box-shadow: calc(var(--pf) * -.5) calc(var(--pf) * -.2) 0 calc(var(--pf) * .1) #D6E89A, calc(var(--pf) * .5) calc(var(--pf) * -.2) 0 calc(var(--pf) * .1) #D6E89A, calc(var(--pf) * -.34) calc(var(--pf) * -.02) 0 calc(var(--pf) * .06) #A9CC6A, calc(var(--pf) * .34) calc(var(--pf) * -.02) 0 calc(var(--pf) * .06) #A9CC6A; } }
+@keyframes pr-jubel { 50% { transform: scale(1.2) rotate(8deg); } }
+.pr-f.m-dot::after { content: ''; position: absolute; left: 30%; right: auto; top: 25%; bottom: auto; width: 40%; height: 40%; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #FFFFFF, #FFF3D2 60%, #F2D58E); border: 3px solid #4A2A14; box-shadow: 0 2px 0 rgba(74, 42, 20, .35); box-sizing: border-box; z-index: 1; }
+.pr-f.m-goal::after { content: ''; position: absolute; left: 4%; right: auto; top: 4%; bottom: auto; width: 92%; height: 92%; border-radius: 50%; background: url(bilder/rennen-fahne.webp?v=1) center / 72% no-repeat, radial-gradient(circle at 40% 30%, #FFF6D8, #FFD155); border: 3px solid #4A2A14; box-sizing: border-box; animation: pr-wippt .9s ease-in-out infinite; }
+.pr-f.linie.m-goal::after { background: none; border: 5px solid #FFD155; box-shadow: 0 0 0 2px #4A2A14, inset 0 0 0 2px #4A2A14, 0 0 12px 4px rgba(255, 214, 84, .8); }
+.pr-f.m-dot .pr-pfeil, .pr-f.m-goal .pr-pfeil { display: none; }
+.pr-f.m-dot:has(.pr-karotte) { box-shadow: inset 0 0 0 4px #FFFDF6, inset 0 0 0 6px #4A2A14; } .pr-f.m-dot:has(.pr-karotte)::after { display: none; }
+.pr-f.spur-kruemel:not(.linie)::before, .pr-f.spur-du:not(.linie)::before { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(214, 64, 48, .38); } .pr-f.spur-du:not(.linie)::before { background: rgba(255, 214, 84, .5); }
+.pr-f.tipp { box-shadow: inset 0 0 0 4px #FFFDF6, 0 0 12px 5px rgba(255, 214, 84, .95) !important; z-index: 2; } .pr-f.tipp:not(.linie)::before { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: radial-gradient(circle, #FFF3B8, rgba(255, 201, 60, .85)); }
+.app.station-view:has(.pr-brett) > .board-wrap { padding-top: 4px; padding-bottom: 4px; }
+.app.station-view:has(.pr-brett) > .say-row { min-height: 82px; } /* die Bahn soll nicht hüpfen, wenn der Text kürzer wird */
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
+  .pr-bahn { --pf: clamp(25px, min(calc((100vw - 380px) / 12), calc((100vh - 106px) / 10)), 84px); }
+  .pr-brett { grid-template-columns: repeat(12, var(--pf)); grid-template-rows: repeat(10, var(--pf)); }
+  .pr-f, .pr-rand { grid-row: var(--qz); grid-column: var(--qs); } .pr-pfeil { transform: rotate(calc(var(--dreh) + 90deg)); }
+  .pr-f.linie, .pr-f.linie.dunkel { box-shadow: inset 4px 0 0 #E9B44C, inset -4px 0 0 #E9B44C; }
+  .pr-teich { grid-row: 5 / span 2; grid-column: 4 / span 6; flex-direction: row; gap: 3%; background-image: url(bilder/rennen-teich-quer.webp?v=1); }
+}
+@media (prefers-reduced-motion: reduce) { .pr-bahn * { animation: none !important; } }
+
+/* ===== Brezels Buchstabenkekse (Lehrkraft 21.12., statt Pferdeäpfel im Springer-Land) ===== */
+/* ----- Brezels Buchstabenkekse ----- */
+.bk-keks { position: absolute; inset: 5%; display: grid; place-items: center; color: #3b1f08; text-shadow: none; }
+.bk-keks > * { grid-area: 1 / 1; }
+.bk-bild { width: 100%; height: 100%; display: block; background: url(bilder/ding-keks.webp?v=1) center / 100% no-repeat; } .bk-keks.hell .bk-bild { background-image: url(bilder/ding-keks-hell.webp?v=1); }
+.bk-keks b { font-size: 30px; font-size: 6.4cqw; line-height: 1; }
+.bk-keks.nah { border-radius: 50%; box-shadow: 0 0 0 3px #26323b; }
+.bk-keks.unter { inset: auto 1% 1% auto; width: 44%; height: 44%; } /* das Pferd bleibt sichtbar */
+.bk-keks.unter b { font-size: 14px; font-size: 3.2cqw; }
+.bk-wort { display: flex; gap: 8px; justify-content: center; flex-basis: 100%; }
+.bk-teil { width: 52px; height: 58px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 12px; background: var(--panel); font-size: 30px; font-weight: 800; color: var(--ink); }
+.bk-teil.jetzt { background: #ffe27a; }
+.bk-teil.da { background: var(--good); color: #fff; }
+.bk-knoepfe { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; flex-basis: 100%; margin-top: 4px; }
+.tray .bk-knoepfe .btn { width: auto; height: auto; min-height: 48px; padding: 0 16px; border-radius: 12px; }
+@media (max-width: 420px), (max-height: 500px) { .bk-teil { width: 44px; height: 46px; font-size: 25px; } }
+@media (max-width: 420px) { .bk-teil { height: 40px; } .bk-knoepfe { margin-top: 0; } .tray .bk-knoepfe .btn { min-height: 44px; padding: 0 12px; font-size: 16px; } .tray:has(.bk-wort) { padding-top: 6px; } .tray:has(.bk-wort) + .actions { padding: 6px 8px; } }
+
+/* ===== Katzen-Disco (Lehrkraft 22.12.): Läufer-Spiel im Katzendorf. Brettfarben bleiben klar, Effekte nur außen herum ===== */
+.board-wrap.disco-wrap { position: relative; }
+.disco-deko { position: absolute; inset: -10px 0 auto 0; height: 0; pointer-events: none; z-index: 6; }
+.disco-wrap .board { position: relative; z-index: 1; } /* Lichtkegel nur hinter dem Brett, die Feldfarben bleiben unverändert */
+.disco-kegel { display: none; } /* Lichtkegel nicht über dem Brett: sie wandern über die Tanzfläche der Katzen */
+.disco-kugel { position: absolute; left: 50%; top: -6px; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; border: 2px solid #26323b;
+  background: radial-gradient(circle at 35% 30%, #fff 0 8%, transparent 9%), repeating-conic-gradient(from 0deg, #cfd8dc 0 10deg, #90a4ae 10deg 20deg), #b0bec5;
+  box-shadow: 0 0 18px 4px rgba(255, 214, 64, .55); animation: disco-dreh 3s linear infinite; }
+.disco-kugel::before { content: ''; position: absolute; left: 50%; top: -14px; width: 2px; height: 14px; background: #26323b; }
+@keyframes disco-dreh { to { filter: hue-rotate(360deg); transform: rotate(360deg); } }
+.disco-kegel { position: absolute; left: 50%; top: 30px; z-index: -1; width: 80px; height: 260px; margin-left: -40px; transform-origin: 50% 0;
+  background: linear-gradient(to bottom, rgba(255, 64, 160, .22), transparent 85%); clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  animation: disco-schwenk 4s ease-in-out infinite alternate; mix-blend-mode: screen; }
+.disco-kegel.k2 { background: linear-gradient(to bottom, rgba(64, 196, 255, .22), transparent 85%); animation-duration: 5s; animation-delay: -2s; }
+.disco-kegel.k3 { background: linear-gradient(to bottom, rgba(255, 214, 64, .22), transparent 85%); animation-duration: 6s; animation-delay: -4s; }
+@keyframes disco-schwenk { from { transform: rotate(-35deg); } to { transform: rotate(35deg); } }
+/* leuchtende Tanzfläche: bunter Rahmen, das Feld behält seine helle oder dunkle Farbe */
+/* nur der Rahmen leuchtet und wechselt die Farbe; das Feld selbst bleibt hell oder dunkel */
+.sq.m-disco::before { content: ''; position: absolute; inset: 0; border: 5px solid #ff3fa4; border-radius: 3px; box-shadow: 0 0 10px 2px rgba(255, 63, 164, .8), inset 0 0 8px 1px rgba(255, 63, 164, .6);
+  animation: disco-feld 1.6s linear infinite; z-index: 3; pointer-events: none; }
+.sq.m-disco::after { content: '✦'; position: absolute; right: 6%; top: 2%; font-size: 3.2cqw; color: #ffd640; text-shadow: 0 0 4px #26323b; z-index: 3; }
+@keyframes disco-feld { 0%, 100% { border-color: #ff3fa4; box-shadow: 0 0 10px 2px rgba(255, 63, 164, .8); } 33% { border-color: #3fc4ff; box-shadow: 0 0 10px 2px rgba(63, 196, 255, .8); } 66% { border-color: #ffd640; box-shadow: 0 0 10px 2px rgba(255, 214, 64, .9); } }
+.board-wrap.feier .board { animation: disco-wippe .5s ease-in-out 2; }
+@keyframes disco-wippe { 50% { transform: scale(1.02) rotate(.6deg); } }
+.disco-tanz { position: relative; overflow: hidden; display: flex; gap: 10px; justify-content: center; flex-basis: 100%; font-size: 34px; min-height: 46px; padding: 6px 14px; border-radius: 14px; border: 2px solid var(--ink);
+  background: linear-gradient(90deg, #ff3fa433, #3fc4ff33, #ffd64033, #ff3fa433); background-size: 300% 100%; animation: disco-boden 4s linear infinite; }
+@keyframes disco-boden { to { background-position: 300% 0; } }
+.disco-tanz::before, .disco-tanz::after { content: ''; position: absolute; top: -40%; width: 70px; height: 180%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, .85), rgba(255, 63, 164, .35) 45%, transparent 70%); animation: disco-spot 3.2s ease-in-out infinite alternate; }
+.disco-tanz::after { background: radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, .85), rgba(63, 196, 255, .35) 45%, transparent 70%); animation-duration: 4.1s; animation-direction: alternate-reverse; }
+@keyframes disco-spot { from { left: -10%; transform: rotate(-18deg); } to { left: 85%; transform: rotate(18deg); } }
+.disco-katze { display: inline-block; }
+.disco-katze.tanzt { animation: disco-hopp .45s ease-in-out 4 alternate; }
+@keyframes disco-hopp { from { transform: translateY(0) rotate(-12deg); } to { transform: translateY(-12px) rotate(12deg); } }
+.disco-knoepfe { display: flex; justify-content: center; flex-basis: 100%; }
+@media (prefers-reduced-motion: reduce) { .disco-kugel, .disco-kegel, .sq.m-disco::before, .disco-tanz, .disco-tanz::before, .disco-tanz::after, .disco-katze.tanzt, .board-wrap.feier .board { animation: none; } }
+/* Disco füllt sich (Lehrkraft 22.12.): Katzen tanzen auf dem Brett weiter und stehen im Weg */
+.disco-gast { position: absolute; inset: 8%; display: grid; place-items: center; font-size: 7.2cqw; line-height: 1; z-index: 4; pointer-events: none;
+  animation: disco-wackel .9s ease-in-out infinite alternate; text-shadow: 0 2px 0 rgba(0, 0, 0, .15); }
+.disco-gast.unter { inset: auto 0 0 auto; width: 46%; height: 46%; font-size: 3.6cqw; } /* der Läufer steht gerade mitten in der Tanzgruppe */
+.disco-gast.neu { animation: disco-rein .5s cubic-bezier(.3, 1.6, .5, 1) both, disco-wackel .9s ease-in-out .5s infinite alternate; }
+@keyframes disco-wackel { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-6%); } }
+@keyframes disco-rein { from { transform: scale(0) rotate(-180deg); } to { transform: scale(1) rotate(0); } }
+.disco-pult { display: flex; align-items: center; gap: 10px; justify-content: center; flex-basis: 100%; font-weight: 800; }
+.disco-dj { font-size: 34px; animation: disco-wackel .46s ease-in-out infinite alternate; }
+.disco-song { background: #26323b; color: #ffd640; border-radius: 10px; padding: 4px 10px; font-size: 15px; letter-spacing: .5px; }
+.disco-tanz { flex-wrap: wrap; font-size: 28px; }
+.disco-tanz .disco-katze { animation: disco-hopp .6s ease-in-out infinite alternate; }
+.disco-tanz.feiert .disco-katze { animation-duration: .25s; }
+.disco-leer { font-size: 15px; font-weight: 600; color: var(--muted); align-self: center; }
+.board-wrap.finale .disco-gast { animation-duration: .3s; }
+@media (prefers-reduced-motion: reduce) { .disco-gast, .disco-gast.neu, .disco-dj, .disco-tanz .disco-katze { animation: none; } }
+
+/* ===== Der Großputz (Lehrkraft 23.12., statt Farbroller): das Spiel des Turms. Staub liegt auf den Feldern, der Turm wischt ihn weg ===== */
+.sq.m-staub::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; background: url(bilder/ding-staub.webp?v=1) center / 84% no-repeat, rgba(120, 112, 104, .34); }
+.sq.m-sauber::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(125deg, transparent 32%, rgba(255, 255, 255, .5) 40%, transparent 50%, rgba(255, 255, 255, .3) 58%, transparent 64%), rgba(214, 244, 255, .2); }
+.sq.m-frisch::after { content: ''; position: absolute; inset: 0; display: grid; place-items: center; font-size: 7cqw; pointer-events: none; z-index: 3; left: 0; top: 0; width: auto; height: auto; transform: none; background: url(bilder/seifenblase.webp) center / 62% no-repeat; box-shadow: none; border-radius: 0; animation: mp-blase .7s ease-out both; }
+@keyframes mp-blase { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-45%) scale(1.15); } }
+.sq.m-blank { animation: mp-glanz .9s ease-in-out 2; }
+@keyframes mp-glanz { 50% { filter: brightness(1.18); } }
+.mp-mopp { transform: scaleX(-1); position: absolute; right: -26%; bottom: -12%; width: 66%; height: 66%; filter: drop-shadow(0 1px 1px rgba(40, 18, 4, .5)); }
+.mp-raeume { display: flex; gap: 5px; justify-content: center; }
+.mp-raum { width: 34px; height: 38px; border-radius: 10px; border: 2px solid var(--ink); display: grid; place-items: center; font-weight: 800; background: var(--panel); }
+.mp-raum.jetzt { background: #ffe27a; } .mp-raum.fertig { background: #d8f1f7; }
+.mp-ziel { display: flex; align-items: center; gap: 6px; background: #FFF6E2; border: 2px solid var(--ink); border-radius: 999px; padding: 5px 12px; font-size: 16px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .sq.m-frisch::after { display: none; } .sq.m-blank { animation: none; } }
+
+/* ===== Zum Thron! (Lehrkraft 22.12.): fallende Teller, Schatten zeigen den Landeplatz ===== */
+.item.it-teller svg { animation: thron-wackel 1s ease-in-out infinite alternate; }
+@keyframes thron-wackel { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.item.it-thron { padding: 0; filter: drop-shadow(0 0 6px rgba(242, 179, 61, .9)); }
+.sq.m-schatten::before { content: ''; position: absolute; left: 18%; right: 18%; top: 36%; bottom: 30%; border-radius: 50%; background: rgba(38, 50, 59, .38); filter: blur(1.5px); pointer-events: none; z-index: 2; }
+.sq.m-klirr { animation: thron-klirr .5s ease-out; }
+@keyframes thron-klirr { 0% { box-shadow: inset 0 0 0 100px rgba(192, 57, 43, .6); } 100% { box-shadow: inset 0 0 0 100px rgba(192, 57, 43, 0); } }
+/* 24.12.: Auf dem Schrank kippeln die nächsten Teller, der Baron rennt daran entlang und stößt sie herunter. Je Gang liegt etwas anderes darauf */
+.app.station-view > .board-wrap:has(.thron-baron) { position: relative; padding-top: 62px; }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { .app.station-view:has(.thron-baron) .board { width: min(calc(100vh - 152px), 60vw, 700px); } }
+.thron-baron { --spalte: 3; position: absolute; left: 0; right: 0; top: 0; height: 70px; pointer-events: none; z-index: 6; }
+.thron-baron img, .thron-baron i, .thron-baron b, .tb-lauf, .tb-blase { position: absolute; }
+.tb-lauf { left: calc(100% * (var(--spalte) + .5) / 8); top: 0; width: 0; height: 100%; z-index: 2; }
+.thron-baron::before { content: ''; position: absolute; left: -6px; right: -6px; top: 34px; height: 26px; border-bottom: 9px solid #7A4320; background: radial-gradient(ellipse 34% 11px at 50% 100%, #fff 0 62%, #7FA6C9 64% 84%, #4A2A14 86% 100%, transparent 101%) 6px 0 / calc((100% - 12px) / 8) 100% repeat-x; box-sizing: border-box; }
+.thron-baron img { height: 70px; width: auto; max-width: none; top: 0; left: 0; transform: translateX(-50%); filter: drop-shadow(0 2px 2px rgba(40, 20, 10, .4)); }
+.thron-baron i { width: 17px; height: 20px; top: 56px; left: -36px; border: 2px solid #4A2A14; border-radius: 9px 9px 10px 10px; background: #fff; box-sizing: border-box; }
+.thron-baron b { width: 40px; height: 24px; top: 46px; margin-left: -20px; background: url(bilder/teller.webp?v=1) 0 0 / 300% 100% no-repeat; z-index: 3; transform-origin: 50% 90%; animation: tb-kipp .5s ease-in-out infinite alternate; }
+@keyframes tb-kipp { from { transform: translateY(0) rotate(-7deg); } to { transform: translateY(4px) rotate(11deg); } }
+.thron-baron b[hidden] { display: none; }
+.thron-baron i + i { left: 18px; }
+.thron-baron.schubst i { animation: tb-schubs .24s ease-out 2; }
+@keyframes tb-schubs { 40% { transform: translateY(13px) rotate(-14deg); } }
+.tb-blase { top: 4px; max-width: 220px; padding: 5px 11px; border: 2.5px solid #4A2A14; border-radius: 13px; background: #FFFDF6; color: #4A2A14; font-size: 15px; line-height: 1.2; font-weight: 700; box-shadow: 0 3px 0 #4A2A14; left: calc(100% * (var(--spalte) + .5) / 8 + 46px); }
+.tb-blase[hidden] { display: none; }
+.thron-baron.rechts .tb-blase { left: auto; right: calc(100% * (7.5 - var(--spalte)) / 8 + 46px); }
+.item.it-teller svg, .item.it-thron svg { visibility: hidden; }
+.item.it-teller::after, .item.it-thron::after { content: ''; position: absolute; inset: 0; background: url(bilder/teller.webp?v=1) 0 0 / 300% 100% no-repeat; }
+.item.it-teller::after { inset: 4%; filter: drop-shadow(0 2px 2px rgba(40, 20, 10, .35)); animation: thron-wackel 1s ease-in-out infinite alternate; }
+.item.it-thron::after { inset: -6% 0 0; background: url(bilder/thron.webp?v=1) center bottom / contain no-repeat; }
+[data-menue="1"] .item.it-teller::after, [data-menue="1"] .thron-baron b { background-position: 50% 0; }
+[data-menue="2"] .item.it-teller::after, [data-menue="2"] .thron-baron b { background-position: 100% 0; }
+@media (prefers-reduced-motion: reduce) { .item.it-teller svg, .item.it-teller::after, .sq.m-klirr, .thron-baron.schubst i, .thron-baron b { animation: none; } }
+
+/* ----- Gezeichnetes Katzenzimmer und gezeichnete Kätzchen (Lehrkraft 23.12.) -----
+   Der Raum ist immer quadratisch wie das Bild, alle Maße in cqw: So liegen Knöpfe, Orden und Kätzchen auf jedem Gerät richtig. */
+.home.zimmer .raum { container-type: inline-size; display: block; box-sizing: border-box; width: min(100%, max(300px, calc(100vh - 215px))); aspect-ratio: 1; min-height: 0; margin: 0 auto; padding: 0; background: #c99a63 url(bilder/zimmer.jpg?v=5) center / 100% 100%; }
+.home.zimmer .raum::before { content: none; }
+.home.zimmer .objekt { position: absolute; min-height: 0; margin: 0; padding: 0; display: block; background: none; border: 0; box-shadow: none; border-radius: 3cqw; }
+.home.zimmer .objekt.schrank { left: .4%; top: 24%; width: 20.6%; height: 56%; }
+.home.zimmer .objekt.karte { left: 23%; top: .8%; width: 45%; height: 42%; }
+.wandkarte { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1248 / 948; filter: drop-shadow(0 .6cqw .5cqw rgba(60, 30, 10, .45)); }
+.wandkarte img, .wandkarte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wandkarte .wk-bau.zu { filter: none; opacity: .5; } .wandkarte .wk-glanz { animation: none; }
+.home.zimmer .objekt.regal-moebel { left: 68%; top: 27%; width: 30%; height: 53%; }
+.home.zimmer .objekt:active { transform: none; box-shadow: none; }
+.home.zimmer .objekt.neu:not(.karte) { box-shadow: inset 0 0 0 .7cqw rgba(255, 224, 130, .95), inset 0 0 4cqw .5cqw rgba(255, 214, 102, .6); }
+@media (hover: hover) { .home.zimmer .objekt:hover { filter: none; background: radial-gradient(closest-side, rgba(255, 231, 150, .42), rgba(255, 231, 150, 0)); } }
+.schildchen { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); box-sizing: border-box; width: 98%; padding: .7cqw .4cqw .9cqw; display: flex; flex-direction: column; align-items: center; background: #fff4e0; border: max(2px, .45cqw) solid var(--ink); border-radius: 2cqw; box-shadow: 0 .5cqw 0 var(--ink); line-height: 1.15; }
+.objekt.karte .schildchen { top: 0; bottom: auto; z-index: 1; width: max-content; min-width: 46%; max-width: 84%; padding-left: 1.6cqw; padding-right: 1.6cqw; }
+.home.zimmer .schildchen b { font-size: clamp(14px, 3.3cqw, 20px); }
+.home.zimmer .schildchen small { font-size: clamp(10px, 2.9cqw, 14px); line-height: 1.15; color: #4a5560; }
+.home.zimmer .neu-mark { top: -3cqw; right: -1cqw; z-index: 3; }
+.home.zimmer .objekt.karte .neu-mark { top: 5.4cqw; right: auto; left: -2.4cqw; }
+.objekt.schrank .schildchen { bottom: 42%; left: 1%; transform: none; width: max-content; min-width: 98%; padding-left: .9cqw; padding-right: .9cqw; }
+@container (max-width: 420px) { .ort-vor { display: none; } }
+
+.objekt.karte.neu .wandkarte { filter: drop-shadow(0 0 1.2cqw #ffe082) drop-shadow(0 0 2.4cqw #ffd666); }
+.regal-faecher { position: absolute; left: 29%; top: 9%; width: 56%; height: 74%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
+.regal-faecher i { align-self: end; justify-self: center; margin-bottom: 1.5cqw; width: 5cqw; height: 5cqw; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 3.1cqw; line-height: 1; background: rgba(40, 20, 8, .32); }
+.regal-faecher i.da { background: radial-gradient(circle at 35% 30%, #fff, #c9d2da 70%); box-shadow: 0 0 0 .4cqw #5b3a1c, 0 .5cqw .8cqw rgba(0, 0, 0, .45); }
+.regal-faecher i.da.gold { background: radial-gradient(circle at 35% 30%, #fff3bf, #e5ae2b 70%); }
+.regal-faecher i.pokal-da { background: none; font-size: 5.2cqw; }
+/* Das Kätzchen und seine drei Plätze; im Karton sitzt es zwischen der hinteren und der vorderen Hälfte */
+.zimmer .karton { position: absolute; left: -2.4%; top: 70.6%; width: 29.3%; aspect-ratio: 893 / 814; pointer-events: none; z-index: 2; user-select: none; }
+.zimmer .karton.hinten { filter: drop-shadow(0 .8cqw .8cqw rgba(50, 22, 4, .45)); } .zimmer .karton.vorn { z-index: 4; }
+.home.zimmer .mein-kaetzchen { position: absolute; display: block; margin: 0; padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; transform: translateX(-50%); z-index: 3; cursor: pointer; transition: left .55s ease-in-out, bottom .55s cubic-bezier(.4, 0, .3, 1), width .55s; }
+.home.zimmer .mein-kaetzchen[data-platz=karton] { left: 12.4%; bottom: 6.1%; width: 17%; }
+.home.zimmer .mein-kaetzchen[data-platz=baum] { left: 48.6%; bottom: 32.6%; width: 15.8%; }
+.home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 9.4%; bottom: 72.9%; width: 12.8%; }
+.home.zimmer .mein-kaetzchen:not([data-platz=karton])::before { content: ''; position: absolute; left: -4%; right: -4%; bottom: -3%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 24, 14, .55), rgba(20, 24, 14, 0)); }
+/* Safari (iPhone, iPad): In einem Knopf wird eine Figur mit container-type und width: 100% 0 Pixel breit, das Kätzchen verschwindet.
+   Darum bekommt der Knopf das Seitenverhältnis des Bildes, und die Figur füllt ihn aus (23.12.) */
+.home.zimmer .mein-kaetzchen { aspect-ratio: 444 / 714; }
+.home.zimmer .mein-kaetzchen[data-haltung=rolle] { aspect-ratio: 480 / 367; }
+.home.zimmer .mein-kaetzchen[data-haltung=lang] { aspect-ratio: 480 / 230; }
+.home.zimmer .mein-kaetzchen .kz-figur { position: absolute; left: 0; right: 0; bottom: 0; width: auto; }
+.mein-kaetzchen .kz-figur > img { clip-path: inset(0 0 0 0); transition: clip-path .15s .1s; }
+.mein-kaetzchen[data-platz=karton] .kz-figur > img { clip-path: inset(0 0 34% 0); transition-delay: .4s; }
+.mein-kaetzchen[data-platz=karton] .kz-trage.pfote { bottom: 40%; right: -4%; }
+.mein-kaetzchen.huepft .kz-figur { animation: kz-huepf .6s ease-in-out; }
+@keyframes kz-huepf { 0% { transform: scale(1.06, .9); } 45% { transform: translateY(-34%) scale(.96, 1.06); } 88% { transform: translateY(0) scale(1.06, .92); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .home.zimmer .mein-kaetzchen { transition: none; } .mein-kaetzchen.huepft .kz-figur { animation: none; } }
+.home.zimmer .namensschild { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); font-size: clamp(13px, 3cqw, 18px); padding: .4cqw 2.4cqw; white-space: nowrap; z-index: 4; }
+.home.zimmer .objekt.schrank .neu-mark { top: calc(58% - 3px); right: auto; left: 74%; }
+.objekt.regal-moebel .schildchen { left: auto; right: 0; transform: none; width: 80%; }
+.kz-figur { position: relative; display: block; flex-shrink: 0; width: 84px; container-type: inline-size; }
+.kz-figur img { display: block; width: 100%; height: auto; aspect-ratio: 444 / 714; user-select: none; }
+.kz-figur.gross { width: 150px; }
+.kz-btn { padding: 10px 8px; }
+.kz-figur .kz-trage.kopf { top: auto; bottom: 82.5%; font-size: 50cqw; }
+.kz-figur .kz-trage.augen { top: 19.5%; font-size: 50cqw; }
+.kz-figur .kz-trage.hals { top: 43%; bottom: auto; font-size: 27cqw; }
+.kz-figur .kz-trage.pfote { left: auto; right: -9%; bottom: 7%; font-size: 32cqw; }
+.schrank-vorschau .kz-figur.gross { margin-top: 26px; }
+
+/* ----- Gemalte Landkarte auf Pergament (Lehrkraft 23.12.) ----- */
+.weltkarte { background: #7a4d2b linear-gradient(90deg, rgba(0, 0, 0, .16) 0 2px, transparent 2px 100%) 0 0 / 120px 100%; }
+.wk-pergament { position: absolute; max-width: none; user-select: none; }
+.wk-bau.zu { filter: saturate(.55) brightness(1.08); }
+.wk-schild.zu b { opacity: .85; color: #6b5a40; }
+.wk-schild small { background: rgba(255, 248, 230, .82); border-radius: 8px; padding: 0 6px; }
+.wk-schild.zu small { display: none; }
+.wk-katze { width: 54px; height: 87px; } .kd-katze { width: 54px; height: 87px; margin-top: -29px; }
+.wk-katze img, .kd-katze img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 2px rgba(60, 30, 10, .4)); }
+
+/* ----- Gemalte Dorfkarte (Lehrkraft 23.12.): Tafel mit dem Namen, Holzbrücke über den Bach ----- */
+.kd-land-name.tafel { margin-top: -10px; background: #FFF6E2; border: 3px solid #4A2A14; border-radius: 14px; box-shadow: 0 4px 0 #4A2A14; padding: 7px 12px 8px; }
+.kd-land-name.tafel b { font-size: 26px; } .kd-land-name.tafel small { font-size: 13px; margin-top: 4px; }
+.kd-bruecke, .kd-bruecke.auf { border: 0; border-radius: 6px; background: linear-gradient(#5E3A1C 0 7px, transparent 7px calc(100% - 7px), #5E3A1C calc(100% - 7px)), repeating-linear-gradient(90deg, #4A2A14 0 2px, #B98650 2px 6px, #A87440 6px 15px, #946236 15px 16px); box-shadow: 0 5px 0 #3E2411, 0 8px 6px rgba(40, 20, 5, .35); }
+.kd-bruecke > span { background: #FFF6E2; border: 2px solid #4A2A14; border-radius: 9px; padding: 4px 8px 4px 28px; margin-left: -34px; font-size: 15px; } .kd-bruecke > svg { position: relative; z-index: 1; width: 20px; height: 20px; margin-left: 10px; }
+.kd-bruecke.auf > span { background: #F9CF63; }
+.kd-bruecke:not(.auf) { filter: saturate(.75); }
+.kd-bruecke-zeile { margin-top: 3px; text-shadow: 0 0 3px #FFF6E2, 0 0 3px #FFF6E2, 0 0 5px #FFF6E2, 0 0 7px #FFF6E2; color: #3A2110; }
+.kd-name { color: #3A2110; } .kd-name.zu { color: #7A6448; }
+.kd-sterne { color: #FFC83D; text-shadow: -1.5px -1.5px 0 #4A2A14, 1.5px -1.5px 0 #4A2A14, -1.5px 1.5px 0 #4A2A14, 1.5px 1.5px 0 #4A2A14, 0 2.5px 0 #4A2A14; }
+.kd-name.zu { color: #4F3A22; }
+
+/* Haltungen des Kätzchens im Zimmer (Lehrkraft 23.12.: „was halt so Katzen machen“): eingerollt schlafen, ausgestreckt liegen */
+.mein-kaetzchen[data-haltung=rolle] .kz-figur > img { aspect-ratio: 480 / 367; } .mein-kaetzchen[data-haltung=lang] .kz-figur > img { aspect-ratio: 480 / 230; }
+.home.zimmer .mein-kaetzchen[data-haltung=rolle] { left: 49%; bottom: 31.2%; width: 22.5%; transition: none; }
+.home.zimmer .mein-kaetzchen[data-haltung=lang] { left: 10.8%; bottom: 69.6%; width: 21%; transition: none; }
+.home.zimmer .mein-kaetzchen[data-haltung=lang]::before { bottom: 18%; left: 8%; right: 14%; }
+.mein-kaetzchen:is([data-haltung=rolle], [data-haltung=lang]) .kz-figur { transform-origin: 50% 90%; animation: kz-atmen 3.6s ease-in-out infinite; }
+@keyframes kz-atmen { 50% { transform: scale(1.012, 1.035); } }
+.mein-kaetzchen:is([data-haltung=rolle], [data-haltung=lang])::after { content: 'z Z'; position: absolute; left: 44%; top: -16%; font: italic 800 3.2cqw/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #4A2A14, 0 0 3px #4A2A14, 0 1px 2px #4A2A14; animation: kz-zzz 3.6s ease-in-out infinite; pointer-events: none; }
+.mein-kaetzchen[data-haltung=lang]::after { left: 38%; top: -12%; }
+@keyframes kz-zzz { 0% { opacity: 0; transform: translate(-20%, 40%) scale(.7); } 35%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(50%, -70%) scale(1.15); } }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.kopf { left: 22%; bottom: 66%; font-size: 21cqw; transform: translateX(-50%) rotate(-24deg); }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.augen { left: 34%; top: 41%; font-size: 23cqw; transform: translateX(-50%) rotate(-28deg); }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.hals { left: 51%; top: 56%; font-size: 14cqw; }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.pfote { right: 78%; bottom: 2%; font-size: 17cqw; }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.kopf { left: 18%; bottom: 72%; font-size: 17cqw; transform: translateX(-50%) rotate(-14deg); }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.augen { left: 20%; top: 38%; font-size: 17cqw; transform: translateX(-50%) rotate(-16deg); }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.hals { left: 34%; top: 50%; font-size: 11cqw; }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.pfote { right: auto; left: 0; bottom: -8%; font-size: 14cqw; }
+@media (prefers-reduced-motion: reduce) { .mein-kaetzchen .kz-figur, .mein-kaetzchen::after { animation: none !important; } }
+
+/* ===== Brettstil (Lehrkraft 23.12., Auswahl „Holz“): Holzbrett, Holz- und Pergamentknöpfe, Kopfleiste wie auf den Karten ===== */
+:root { --ink: #4A2A14; --item-line: #4A2A14; --muted: #7A5F45; --accent: #1F8A7D; --panel: #FFF9EA; --bg: #F8E9CB; --line: #C7A67A; --card: #FFFBEF;
+  --sq-light: #F7E4BE; --sq-dark: #C0905D; --sel: rgba(255, 205, 64, .72); --dot: rgba(58, 28, 10, .42); --hint: rgba(46, 150, 74, .5); }
+html, body { background: #F8E9CB; }
+body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3DC, #F3DDB4) fixed; }
+.board { border: 13px solid #7B4A24; border-radius: 16px; outline: 3px solid #4A2A14; outline-offset: -1px; box-shadow: 0 7px 0 2px #4A2A14, 0 14px 18px rgba(74, 42, 20, .35); background: #7B4A24; }
+.board::after { content: ''; position: absolute; inset: 0; border-radius: 3px; box-shadow: inset 0 0 0 2px #4A2A14, inset 0 2px 6px 2px rgba(60, 28, 8, .35); pointer-events: none; z-index: 4; }
+.sq.light, .sq.dark { background-size: 200% 200%; }
+.sq.light { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23D9B97F' stroke-width='1.4' opacity='.55'%3E%3Cpath d='M0 14Q50 6 100 15T160 12M0 38Q40 46 90 36T160 42M0 66Q60 58 110 68T160 64M0 92Q50 100 100 90T160 95M0 120Q40 112 95 122T160 117M0 146Q60 152 110 143T160 148'/%3E%3C/g%3E%3C/svg%3E"); }
+.sq.dark { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%239A6A3C' stroke-width='1.6' opacity='.6'%3E%3Cpath d='M12 0Q20 50 11 100T15 160M40 0Q32 40 42 90T37 160M68 0Q76 60 66 110T70 160M96 0Q88 50 98 100T93 160M122 0Q130 40 120 95T125 160M148 0Q141 60 150 110T145 160'/%3E%3C/g%3E%3C/svg%3E"); }
+.sq:nth-child(3n) { background-position: 40% 70%; } .sq:nth-child(5n) { background-position: 90% 20%; } .sq:nth-child(7n) { background-position: 65% 95%; }
+.co { color: #5A3315 !important; font-weight: 800; }
+.piece { background-size: 92%; filter: drop-shadow(0 .5cqw .25cqw rgba(50, 22, 6, .45)); }
+.item { padding: .5%; } .item.it-wall { padding: .3%; }
+.sq.m-dot::after { background: rgba(255, 246, 226, .45); box-shadow: 0 0 0 2px rgba(74, 42, 20, .45); width: 25%; height: 25%; } /* Elfenbein, nicht Gold: Orange heißt in Kapitel 4 „Läufer greift an“ */
+.sq.m-danger::after { box-shadow: 0 0 0 2px rgba(255, 249, 234, .85); }
+/* Kopfleiste wie Landkarte und Dorfkarte */
+.topbar { background: linear-gradient(#B4602F, #9C4A22); color: #FFF6E2; border-bottom: 4px solid #4A2A14; }
+.topbar .back { background: #FFF6E2; color: #4A2A14; border: 3px solid #4A2A14; border-radius: 50%; box-shadow: 0 3px 0 #4A2A14; font-weight: 800; }
+.topbar .title { font-size: 19px; }
+.topbar > :not(.back):not(.title) { background: #FFF6E2; color: #4A2A14; border: 2px solid #4A2A14; border-radius: 999px; }
+/* Sprechblase: Pergament */
+.say-row { background: linear-gradient(#FFFBEF, #FCEFD2); border: 3px solid #4A2A14; border-radius: 20px; box-shadow: 0 5px 0 #4A2A14; }
+.bubble { background: #FDF1D6; border: 2px solid #D8B988; }
+/* Knöpfe: Pergament und lackiertes Holz mit Glanzkante */
+.btn { border: 3px solid #4A2A14; border-radius: 16px; background: linear-gradient(#FFFDF6 0 45%, #F8E6C2); color: #4A2A14; font-weight: 800; box-shadow: 0 5px 0 #4A2A14, inset 0 2px 0 #fff; }
+.btn.primary { border: 3px solid #4A2A14; color: #fff; background: linear-gradient(#3DB5A4 0 45%, #1F8A7D); box-shadow: 0 5px 0 #4A2A14, inset 0 2px 0 rgba(255, 255, 255, .5); text-shadow: 0 1px 1px rgba(20, 50, 45, .6); }
+.btn.weiterlernen { background: linear-gradient(#FFAE55 0 45%, #EE8330); color: #4A2A14; text-shadow: none; }
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #4A2A14, inset 0 2px 0 #fff; }
+.overlay .card, .card { background: #FFF9EA; border-color: #4A2A14; }
+/* Begrüßung: das eben gewählte Kätzchen steht mit im Bild (Lehrkraft 23.12.) */
+
+/* Szenenbilder blenden erst ein, wenn sie ganz geladen sind (kein zeilenweises Aufbauen); der Ersatzkopf zeigt sich nur, wenn es kein Bild gibt */
+.scene-pic .scene-bild { opacity: 0; transition: opacity .22s ease; } .scene-pic .scene-bild.da { opacity: 1; }
+.scene-pic:has(.scene-bild) .scene-ph { visibility: hidden; }
+
+/* ----- Schrank geordnet (Lehrkraft 24.12.): Kätzchen in einer Reihe, Spitzname, dann Erinnerungsstücke ----- */
+.im-schrank .kz-wahl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.im-schrank .kz-btn { justify-content: flex-start; padding: 10px 4px 8px; }
+.im-schrank .kz-btn .kz-figur { width: min(74px, 80%); }
+.im-schrank .kz-btn b { line-height: 1.15; }
+.im-schrank .kz-name { margin-bottom: 4px; }
+.schrank-anprobe { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 20px; }
+.schrank-anprobe.nix { display: block; }
+.im-schrank .schrank-vorschau { gap: 8px; padding: 14px 0 0; align-self: start; position: sticky; top: 8px; }
+.im-schrank .schrank-vorschau .kz-figur.gross { width: 120px; }
+.im-schrank .schrank-fach.leer { grid-column: 1 / -1; flex-direction: row; gap: 12px; padding: 8px 14px; opacity: 1; border-color: var(--muted); }
+.im-schrank .schrank-fach.leer small { font-size: 14px; text-align: left; line-height: 1.3; }
+@media (max-width: 600px) {
+  .im-schrank .kz-wahl { gap: 7px; }
+  .im-schrank .kz-btn { padding-left: 1px; padding-right: 1px; } .im-schrank .kz-btn b { font-size: clamp(10.5px, 3.05vw, 13px); letter-spacing: -.02em; } .im-schrank .kz-btn small { display: none; }
+  .schrank-anprobe { grid-template-columns: 116px minmax(0, 1fr); gap: 10px; }
+  .im-schrank .schrank-vorschau .kz-figur.gross { width: 96px; }
+  .im-schrank .schrank-faecher { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .im-schrank .schrank-fach .neu-mark { right: -3px; }
+}
+
+/* ----- Das gewählte Kätzchen spielt in der Geschichte mit (Lehrkraft 24.12.): eigene Posen und kurze Ausrufe ----- */
+.scene-kz { position: absolute; bottom: 2%; height: 56%; aspect-ratio: 320 / 340; z-index: 2; animation: kz-auftritt .5s .15s cubic-bezier(.3, 1.4, .5, 1) both; }
+.scene-pic .scene-kz img { inset: 0; object-fit: contain; object-position: center bottom; z-index: 0; filter: drop-shadow(0 4px 3px rgba(60, 30, 10, .4)); }
+.scene-kz.sitzt img { height: 92%; top: auto; bottom: 0; } .scene-kz.dreh img { transform: scaleX(-1); }
+.scene-kz.rennt { animation-name: kz-rennt; } .scene-kz.rennt.dreh { animation-name: kz-auftritt; }
+.scene-kz.jubelt img { animation: kz-freut .55s .6s ease-in-out 2; }
+.kz-sagt { position: absolute; left: 2.5%; bottom: calc(var(--h, 56%) + 8px); width: max-content; padding: 4px 9px 5px; border: 2px solid #4A2A14; border-radius: 13px; background: #FFFDF6; color: #4A2A14; font-size: 14px; font-weight: 800; line-height: 1.15; text-align: center; z-index: 3; animation: kz-auftritt .35s .55s ease-out both; }
+.kz-sagt.oben { bottom: auto; top: 4%; }
+/* Hafenszenen auf dem Wasser: ein kleiner Steg, damit das Kätzchen nicht schwebt */
+.scene-steg { position: absolute; left: -4%; bottom: -3%; width: 45%; aspect-ratio: 480 / 239; z-index: 2; background: url(bilder/steg.webp?v=1) center / 100% 100% no-repeat; -webkit-mask-image: linear-gradient(#000 78%, transparent 97%); mask-image: linear-gradient(#000 78%, transparent 97%); }
+.scene-steg.dreh { left: auto; right: -4%; transform: scaleX(-1); }
+.scene-kz.steht { bottom: 9%; }
+.kz-sagt::after { content: ''; position: absolute; left: 50%; margin-left: -6px; bottom: -8px; width: 11px; height: 11px; background: #FFFDF6; border: solid #4A2A14; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.kz-sagt.dreh { left: auto; right: 2%; }
+@keyframes kz-auftritt { from { transform: translateY(14%) scale(.86); opacity: 0; } }
+@keyframes kz-rennt { from { transform: translateX(-70%); opacity: 0; } }
+@keyframes kz-freut { 50% { translate: 0 -7%; } }
+@media (prefers-reduced-motion: reduce) { .scene-kz, .scene-kz img, .kz-sagt { animation: none !important; } }
+.kz-btn .kz-zug { font-style: italic; }
+@media (max-height: 520px) { .kz-sagt { font-size: 11px; padding: 2px 7px 3px; } }
+
+/* ----- Feinschliff (Lehrkraft 24.12., „Du kannst optimieren grafisch“): Licht der Szene und Bodenschatten fürs Kätzchen, gemalte Geschenke ----- */
+.scene-kz::before { content: ''; position: absolute; left: 16%; right: 16%; bottom: -2%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(38, 18, 6, .55), rgba(38, 18, 6, 0)); }
+.scene-kz.jubelt::before { left: 26%; right: 26%; bottom: -3%; opacity: .7; } .scene-kz.rennt::before { left: 8%; right: 8%; }
+.scene-pic .scene-kz img { filter: var(--licht, none); }
+[data-licht=dorf] { --licht: sepia(.08) saturate(1.05); } [data-licht=hafen] { --licht: sepia(.16) saturate(1.08) brightness(.97); } [data-licht=arena] { --licht: sepia(.2) brightness(.9) saturate(1.06); } [data-licht=saal] { --licht: sepia(.18) saturate(1.1) brightness(.96); }
+[data-licht=nacht] { --licht: brightness(.68) saturate(.85) drop-shadow(2px -1px 2px rgba(255, 196, 96, .75)); }
+.stueck, .kz-figur .kz-trage .stueck { position: static; display: block; aspect-ratio: 1; clip-path: none; width: 1em; height: 1em; object-fit: contain; user-select: none; }
+.fach-symbol .stueck { width: 44px; height: 44px; } .schrank-fach .fach-symbol { height: 44px; }
+.orden-gross.geschenk .stueck { margin: 0 auto; width: 1.25em; height: 1.25em; filter: drop-shadow(0 4px 3px rgba(60, 30, 10, .35)); }
+.kz-figur .kz-trage.st-kette { font-size: 44cqw; top: 38%; clip-path: inset(38% 0 0 0); } .kz-figur .kz-trage.st-fisch { font-size: 36cqw; top: 41%; } .kz-figur .kz-trage.st-schleife, .kz-figur .kz-trage.st-halstuch { font-size: 34cqw; top: 41%; }
+.kz-figur .kz-trage.st-brille { top: 8.5%; font-size: 58cqw; }
+/* gemalte Orden und Pokal (Lehrkraft 24.12.): Silber und Gold steckt im Bild, dahinter bleibt das Holzfach ruhig */
+.orden-bild { display: block; object-fit: contain; user-select: none; }
+.orden-symbol .orden-bild { height: 74px; width: 68px; filter: drop-shadow(0 3px 2px rgba(40, 20, 8, .35)); } .orden.on .orden-symbol { height: 76px; line-height: 0; }
+.orden-gross .orden-bild { height: 150px; width: 150px; margin: 0 auto; filter: drop-shadow(0 5px 4px rgba(60, 30, 10, .35)); }
+.regal-faecher i.da, .regal-faecher i.da.gold, .regal-faecher i.pokal-da { background: none; box-shadow: none; border-radius: 0; width: 6.3cqw; height: 7cqw; margin-bottom: .8cqw; }
+.regal-faecher .orden-bild { width: 100%; height: 100%; filter: drop-shadow(0 .4cqw .3cqw rgba(30, 12, 2, .55)); } .regal-faecher i.da.gold .orden-bild { filter: drop-shadow(0 0 .9cqw rgba(255, 214, 90, .9)); }
+/* Szenen ohne Bild: warmer Grund statt Grau, bis das Bild gemalt ist */
+.scene-pic { background: radial-gradient(circle at 50% 45%, #FFF6E0, #E8CB98); }
+/* ----- Karte Kapitel 1 (Lehrkraft 24.12.): Vorführ-Steine, Heckenlabyrinthe, Rekordschild, Brücken ohne Schrift ----- */
+.kd-stein.vorfuehrung.gesehen { background: #FFF6E2; color: #2F8F46; }
+.kd-stein.hecke { background: none; border: 0; box-shadow: none; }
+.kd-stein.hecke img { position: absolute; left: 50%; top: 50%; width: 128px; max-width: none; transform: translate(-50%, -50%); filter: drop-shadow(0 5px 3px rgba(40, 20, 10, .35)); }
+.kd-stein.hecke.klein img { width: 112px; }
+.kd-stein.hecke .kd-nr { right: -10px; bottom: -14px; width: 30px; height: 30px; font-size: 16px; line-height: 24px; z-index: 1; }
+.kd-stein.hecke.zu img { filter: grayscale(.75) brightness(1.08) drop-shadow(0 5px 3px rgba(40, 20, 10, .3)); }
+.kd-stein.hecke.jetzt { box-shadow: 0 0 34px 26px rgba(242, 179, 61, .75); }
+.kd-stein.hecke.fertig .kd-nr { background: #F2B33D; }
+.kd-rekord { position: absolute; right: -6px; top: 6px; display: flex; align-items: center; gap: 4px; white-space: nowrap; background: #C0392B; color: #FFF6E2; border: 3px solid #4A2A14; border-radius: 10px; padding: 2px 10px 3px 7px; font-size: 14px; font-weight: 800; transform: rotate(5deg); box-shadow: 0 3px 0 #4A2A14; }
+.kd-rekord b { font-size: 19px; line-height: 1.1; } .kd-rekord i { font-style: normal; }
+.kd-bruecke.ohne-text > svg { margin: 0; width: 34px; height: 34px; padding: 5px; box-sizing: content-box; background: #FFF6E2; border: 2px solid #4A2A14; border-radius: 50%; }
+.kd-bruecke.ohne-text.auf > svg { background: #F9CF63; }
+.sq.m-ring::after { width: 86%; height: 86%; background: none; box-shadow: inset 0 0 0 4px rgba(255, 246, 226, .95), 0 0 0 2px rgba(74, 42, 20, .55); z-index: 0; }
+
+/* ----- Dorfkarte responsiv (Lehrkraft 24.12.: „Responsive Design“, größere Steine): Handy hochkant, Handy quer, Laptop ----- */
+.app.kd-view { max-width: 1500px; }
+.kd-welt[class*=f-] { width: auto; height: auto; } .kd-welt[class*=f-] .kd-boden { overflow: visible; }
+.kd-titel > span { white-space: nowrap; } .kd-welt.f-flach .kd-land-name { white-space: nowrap; } .kd-welt:is(.f-flach, .f-hoch) .kd-hafen { display: none; }
+.kd-welt.f-hoch .kd-land-name.tafel { display: none; } /* der Name steht schon in der Kopfleiste */
+.kd-welt[class*=f-] .kd-stein { font-size: calc(var(--gr) * .42); border-width: 5px; box-shadow: inset 0 calc(var(--gr) * .07) 0 rgba(255, 255, 255, .55), inset 0 calc(var(--gr) * -.06) 0 rgba(74, 42, 20, .12), 0 calc(var(--gr) * .1) 0 #4A2A14, 0 calc(var(--gr) * .16) 6px rgba(40, 20, 10, .3); }
+.kd-welt[class*=f-] .kd-stein.jetzt { box-shadow: inset 0 calc(var(--gr) * .07) 0 #fff, 0 calc(var(--gr) * .1) 0 #4A2A14, 0 0 0 12px rgba(255, 200, 61, .6), 0 0 26px 16px rgba(255, 214, 90, .55); }
+.kd-welt[class*=f-] .kd-stein > svg { width: 52%; height: auto; }
+.kd-welt[class*=f-] .kd-stein.hecke { box-shadow: none; }
+.kd-welt[class*=f-] .kd-stein.hecke.jetzt { box-shadow: 0 0 40px 30px rgba(255, 206, 70, .85); }
+.kd-welt[class*=f-] .kd-stein.hecke img { width: calc(var(--gr) * 1.62); } .kd-welt[class*=f-] .kd-stein.hecke.klein img { width: calc(var(--gr) * 1.5); }
+.kd-welt[class*=f-] .kd-stein .kd-nr { width: calc(var(--gr) * .38); height: calc(var(--gr) * .38); line-height: calc(var(--gr) * .38 - 6px); font-size: calc(var(--gr) * .21); }
+.kd-welt[class*=f-] .kd-sterne { font-size: 26px; width: 96px; }
+.kd-welt[class*=f-] .kd-name { font-size: 17px; line-height: 1.1; text-shadow: 0 0 3px #FFF6E2, 0 0 3px #FFF6E2, 0 0 5px #FFF6E2, 0 0 7px #FFF6E2; }
+.kd-welt[class*=f-] .kd-name { z-index: 1; } .kd-welt.f-hoch .kd-name { font-size: 21px; } .kd-welt.f-flach .kd-name { font-size: 19px; }
+.kd-welt.f-hoch .kd-haus-schild b { font-size: 21px; } .kd-welt.f-hoch .kd-haus-schild small { font-size: 17px; }
+.kd-welt.f-flach .kd-haus-schild b { font-size: 18px; } .kd-welt.f-flach .kd-haus-schild small { font-size: 15px; }
+.kd-welt[class*=f-] .kd-katze { width: 66px; height: 106px; }
+.kd-welt.f-hoch .kd-bruecke, .kd-welt.f-hoch .kd-bruecke.auf { width: 92px; height: 124px; background: linear-gradient(90deg, #5E3A1C 0 7px, transparent 7px calc(100% - 7px), #5E3A1C calc(100% - 7px)), repeating-linear-gradient(#4A2A14 0 2px, #B98650 2px 6px, #A87440 6px 15px, #946236 15px 16px); }
+.kd-welt.f-hoch .kd-bruecke-zeile { text-align: left; width: 188px; font-size: 20px; }
+.kd-welt.f-flach .kd-bruecke-zeile { font-size: 16px; }
+.kd-welt[class*=f-] .kd-nebel { height: auto; }
+@media (max-width: 640px) { .kd-kopf { padding: 8px 10px; gap: 9px; } .kd-kopf .kd-zurueck { padding: 8px 12px; white-space: nowrap; font-size: 17px; } .kd-titel { font-size: 15px; } .kd-summe { font-size: 14.5px; } .kd-mira { padding: 9px 12px 10px; gap: 10px; } .kd-mira .avatar { width: 50px; height: 50px; } .kd-blase { padding: 5px 12px 7px; } .kd-blase p { font-size: 15.5px; line-height: 1.25; } }
+/* Handy quer: Mira spricht in der Kopfleiste, damit die Karte die ganze Höhe hat */
+@media (max-height: 480px) and (min-width: 560px) {
+  .kd { position: relative; } .kd-kopf { padding: 6px 12px; min-height: 58px; } .kd-titel { visibility: hidden; }
+  .kd-mira { position: absolute; z-index: 4; top: 4px; left: 158px; right: 140px; width: auto; max-width: none; margin: 0; padding: 0; gap: 8px; align-items: center; }
+  .kd-mira .avatar { width: 42px; height: 42px; } .kd-blase { padding: 3px 10px; border-width: 2px; box-shadow: none; } .kd-blase b { display: none; } .kd-blase p { font-size: 13px; line-height: 1.2; margin: 0; }
+}
+
+/* ===== Übergänge (24.12.2026, js/buehne.js) ===== */
+.bn-karte { position: fixed; z-index: -1; pointer-events: none; overflow: hidden; background: var(--bg); }
+.bn-karte::after { content: ''; position: absolute; inset: 0; background: rgba(40, 20, 8, .22); animation: bn-dunkel .2s; } @keyframes bn-dunkel { from { opacity: 0; } }
+.bn-ebene { position: fixed; margin: 0; z-index: 40; pointer-events: none; } .bn-ebene.app.station-view { min-height: 0; }
+.bn-ebene.bn-nur-brett { z-index: 41; display: block; background: none; box-shadow: none; } .bn-ebene.bn-nur-brett::before { display: none; }
+.bn-ding { position: fixed; z-index: 45; pointer-events: none; display: block; } .bn-ding svg { display: block; width: 100%; height: 100%; } .bn-karte .bn-ding { z-index: 1; }
+.bn-gold { color: #FFC83D; filter: drop-shadow(0 0 6px rgba(255, 210, 90, .9)); }
+.bn-schein { border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 130, .95), rgba(255, 200, 61, .5) 45%, rgba(255, 200, 61, 0) 70%); }
+.bn-stern { color: #FFC83D; font-style: normal; font-weight: 800; text-align: center; text-shadow: -1.5px -1.5px 0 #4A2A14, 1.5px -1.5px 0 #4A2A14, -1.5px 1.5px 0 #4A2A14, 1.5px 1.5px 0 #4A2A14; }
+.bn-schnipsel { border-radius: 3px; }
+.kd-stein.bn-unfertig { background: #FFFDF8; } .kd-stein.bn-noch-zu, .kd-stein.bn-noch-zu.jetzt { background: #D8CCB8; color: #9A8A74; animation: none; box-shadow: 0 6px 0 #4A2A14; }
+.bn-weg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; } .bn-weg path { fill: none; stroke: #FFD75A; stroke-width: 20; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; filter: drop-shadow(0 0 9px #FFC83D); opacity: 0; }
+.topbar > .counter.bn-zaehler { display: inline-flex; align-items: center; gap: 2px; padding: 3px 10px 3px 7px; } .topbar > .counter.bn-zaehler[hidden] { display: none; }
+.bn-pf { display: block; width: 22px; height: 22px; color: #E6D9C2; opacity: .75; } .bn-pf svg { display: block; } .bn-pf.jetzt { opacity: 1; color: #FFF; } .bn-pf.da { opacity: 1; color: #FFC83D; } .bn-zaehler b { margin-left: 5px; }
+/* Ergebniskarte: Das Brett bleibt zu sehen, „Weiter“ ist der große Knopf */
+.overlay.bn-fest { background: rgba(40, 20, 8, .16); } .bn-fest > .card { position: relative; z-index: 1; margin: auto auto 0; padding: 14px 18px 16px; } .bn-fest.daneben > .card { margin: auto; }
+.bn-fest .card h3 { margin: 0; } .bn-fest .card p { font-size: 17px; margin: 4px 0 10px; } .bn-fest .card .kann { padding: 8px 12px; }
+.bn-fest .big-stars { font-size: 50px; line-height: 1.1; } .bn-fest .big-stars span { display: inline-block; } .bn-fest .big-stars .an { color: #FFC83D; text-shadow: -1.5px -1.5px 0 #4A2A14, 1.5px -1.5px 0 #4A2A14, -1.5px 1.5px 0 #4A2A14, 1.5px 1.5px 0 #4A2A14; }
+.bn-kz { position: absolute; left: 14px; bottom: calc(100% - 14px); width: 62px; z-index: -1; } .bn-kz img { display: block; width: 100%; }
+.bn-knoepfe .btn.primary { flex: 1 0 100%; font-size: 23px; padding: 12px 20px; } .bn-knoepfe .btn.primary::after { content: ''; display: inline-block; width: 15px; height: 15px; margin-left: 12px; border: solid currentColor; border-width: 5px 5px 0 0; transform: rotate(45deg); border-radius: 2px; }
+.bn-fest:not(.daneben) .hb-flosse { bottom: calc(var(--bn-oben, 0px) - 12px); right: 6px; width: min(30vw, 20vh, 220px); } /* Flosse schaut über die Karte, seine Seifenblasen steigen nicht über den Text */
+.bn-fest .hb-blase { z-index: 0; }
+.bn-spur { position: absolute; z-index: 2; pointer-events: none; color: #FFC83D; } .bn-spur svg { display: block; width: 100%; height: 100%; }
+.bn-spur.blitz { background: radial-gradient(circle, rgba(255, 246, 190, .95), rgba(255, 214, 80, .75) 35%, rgba(255, 200, 61, 0) 68%); }
+/* Stationstitel nie abschneiden: auf schmalen Geräten zwei Zeilen (Lehrkraft 25.12.) */
+@media (max-width: 640px) { .topbar .title { white-space: normal; font-size: 16.5px; line-height: 1.12; text-wrap: balance; } .topbar { gap: 7px; } }
+.topbar > .hearts.bn-herzen { letter-spacing: 0; color: #D2453A; font-size: 17px; padding: 3px 8px; } .hearts.bn-herzen .off { color: #D9C9AE; opacity: 1; filter: none; }
+@media (max-width: 460px) { .topbar:has(.bn-herzen:not([hidden])) .bn-zaehler b { display: none; } .topbar:has(.bn-herzen:not([hidden])) .bn-pf { width: 19px; height: 19px; } }
+@media (max-width: 640px) { .bn-an .say { font-size: 16.5px; line-height: 1.3; } }
+.btn.bn-weiter { width: auto; font-size: 21px; padding: 11px 24px; } .bn-weiter::after { content: ''; display: inline-block; width: 13px; height: 13px; margin-left: 11px; border: solid currentColor; border-width: 5px 5px 0 0; transform: rotate(45deg); border-radius: 2px; }
+@media (orientation: portrait) { .btn.bn-weiter { position: fixed; left: 14px; bottom: 12px; z-index: 6; } }
+.bn-blase { background: url(bilder/seifenblase.webp?v=1) center / contain no-repeat; } .bn-glimm { border-radius: 50%; background: radial-gradient(circle, #FFFBD0 0 18%, rgba(214, 240, 90, .9) 32%, rgba(190, 230, 60, 0) 70%); }
+.tray .btn[data-los] { width: auto; height: auto; padding: 9px 18px; font-size: 17px; }
+
+/* Gemalte Stationssteine (25.12., js/stationsbilder.js): kein Kreis mehr dahinter. Der Knopf selbst bleibt so groß wie der frühere Stein, damit Kinder ihn gut treffen */
+.kd-welt[class*=f-] .kd-stein.ort, .kd-welt[class*=f-] .kd-stein.ort:is(.jetzt, .fertig, .zu, .bn-unfertig, .bn-noch-zu) { background: none; border: 0; box-shadow: none; }
+.kd-stein.ort::before { content: ''; position: absolute; left: 50%; bottom: -5%; width: 84%; height: 24%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(50, 28, 10, .5), rgba(50, 28, 10, .28) 55%, transparent); }
+.kd-stein.ort img { position: absolute; left: 50%; bottom: 0; max-width: none; transform: translateX(-50%); }
+.kd-welt[class*=f-] .kd-stein.ort .kd-nr { right: -3%; bottom: -5%; width: 32px; height: 32px; line-height: 26px; font-size: 18px; z-index: 1; }
+/* 25.12.: Nummern immer cremefarben; Gold bleibt Sternen, Leuchten und der Prüfung */
+.kd-stein.ort .kd-nr.da { background: #2F8F46; color: #fff; } .kd-stein.ort.zu .kd-nr { background: #E6DBC8; color: #6B5A40; }
+/* Lichtschein am Boden unter der ganzen Station (--b = Breite des Bildes) */
+.kd-stein.ort.jetzt::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--b) * -.24); z-index: -1; width: calc(var(--b) * 1.62); height: calc(var(--b) * .98); transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 224, 110, 1), rgba(255, 210, 72, .92) 58%, rgba(255, 206, 70, .45) 80%, transparent); }
+.kd-stein.ort.jetzt img { filter: drop-shadow(0 0 5px rgba(255, 214, 90, .95)); }
+.kd-stein.ort:is(.zu, .bn-noch-zu) img { filter: grayscale(.85) brightness(1.06) contrast(.88); opacity: .88; }
+.kd-stein.ort.bn-noch-zu::after { display: none; }
+.kd-welt[class*=f-] .kd-sterne.ort { font-size: 23.5px; }
+.kd-haus.ort img { transform: scale(.9); transform-origin: 50% 100%; }
+
+/* Mäusehafen, Umbau 25.12. (Johannes und Mike) */
+.sq.m-fehlt { box-shadow: inset 0 0 0 5px #4A2A14, inset 0 0 0 100px #FFD42E; } /* vergessenes Feld: klar gelb, auch auf Blau */
+.sq.m-zuviel { box-shadow: inset 0 0 0 5px #4A2A14, inset 0 0 0 100px #E2503C; } .sq.m-zuviel::after { content: '✕'; color: #FFF6E2 !important; } .topbar .counter:empty { display: none; }
+.sq.m-fehlt::after { content: '?'; } .sq.m-fehlt::after, .sq.m-zuviel::after { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 6cqw; color: #4A2A14; z-index: 3; }
+.board.seepferd .piece[data-p] { background-size: contain; background-position: center; } .board.seepferd .piece[data-p=N] { background-image: url(bilder/seepferd-weiss.webp?v=1) !important; } .board.seepferd .piece[data-p=n] { background-image: url(bilder/seepferd-schwarz.webp?v=1) !important; }
+.item.it-seeigel img { width: 88%; height: 88%; margin: 6%; display: block; object-fit: contain; }
+.intro-dialog { display: grid; gap: 12px; margin: 14px 0 4px; } .intro-dialog p { display: flex; align-items: center; gap: 12px; margin: 0; text-align: left; font-weight: 700; } .intro-dialog img { flex: none; width: 62px; height: 62px; object-fit: contain; } .intro-dialog span { background: #FFF; border: 2.5px solid #4A2A14; border-radius: 16px; padding: 9px 13px; }
+.intro-dialog p:nth-child(even) { flex-direction: row-reverse; }
+@media (orientation: portrait) { .app[data-welt="hafen"]:not(:has(.hafenbecken)) .btn.bn-weiter { position: static; } }
+/* Kapitel 1, 25.12.: nur die nächste Station leuchtet, Gold nur als Belohnung */
+.kd-haus.ort.lockt { animation: none; } .kd-haus.ort.fertig .kd-haus-schild { background: #FFF6E2; }
+.kd-welt[class*=f-] .kd-bruecke.ohne-text.auf > svg { background: #8FD6CA; }
+.kd-katze::before { content: ''; position: absolute; left: 50%; bottom: -5%; width: 104%; height: 20%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(50, 28, 10, .5), rgba(50, 28, 10, .25) 55%, transparent); } .kd-katze img { position: relative; }
+.kd-summe i { font-style: normal; } @media (max-width: 359px) { .kd-kopf { gap: 7px; } .kd-kopf .kd-zurueck { font-size: 15px; padding: 8px 9px; } .kd-titel { font-size: 14px; } .kd-summe i { font-size: 0; } .kd-summe i::after { content: '/'; font-size: 14.5px; } }
+/* Zugbrücke in Kapitel 1 (25.12.): .hoch = gesperrt, .senkt = klappt gerade herunter */
+.kd-welt[class*=f-] .kd-bruecke.hoch { background: none; box-shadow: none; filter: none; }
+.kd-zug { position: absolute; inset: 0; pointer-events: none; } .kd-zug img { position: absolute; filter: drop-shadow(0 4px 3px rgba(20, 40, 45, .35)); }
+.kd-zug .links { left: -36px; bottom: -6px; height: 104px; transform-origin: 24% 84%; } .kd-zug .rechts { left: 43px; bottom: -4px; height: 100px; transform-origin: 76% 84%; }
+.kd-zug .hoch { left: -14px; bottom: 44px; width: 120px; transform-origin: 50% 92%; }
+.kd-welt[class*=f-] .kd-bruecke.hoch > svg { width: 24px; height: 24px; box-shadow: 0 2px 0 #4A2A14; } .kd-welt.f-flach .kd-bruecke.hoch > svg { translate: -26px 9px; } .kd-welt.f-hoch .kd-bruecke.hoch > svg { translate: 0 -26px; }
+@keyframes kd-links { 80% { transform: rotate(57deg); opacity: 1; } 100% { transform: rotate(57deg); opacity: 0; } } @keyframes kd-rechts { 80% { transform: rotate(-58deg); opacity: 1; } 100% { transform: rotate(-58deg); opacity: 0; } } @keyframes kd-klapp { 80% { transform: scaleY(.12); opacity: 1; } 100% { transform: scaleY(.1); opacity: 0; } }
+@keyframes kd-deck { 0%, 74% { background-image: none; box-shadow: none; } } @keyframes kd-schild { 0%, 80% { opacity: 0; } }
+.kd-welt[class*=f-] .kd-bruecke.senkt { animation: kd-deck 1.9s; } .kd-bruecke.senkt > svg { animation: kd-schild 1.9s; }
+.kd-bruecke.senkt .kd-zug img { animation: 1.3s .6s cubic-bezier(.5, 0, .7, 1) both; } .kd-bruecke.senkt .kd-zug img.links { animation-name: kd-links; } .kd-bruecke.senkt .kd-zug img.rechts { animation-name: kd-rechts; } .kd-bruecke.senkt .kd-zug img.hoch { animation-name: kd-klapp; }
+@media (prefers-reduced-motion: reduce) { .kd-bruecke.senkt .kd-zug { display: none; } .kd-welt[class*=f-] .kd-bruecke.senkt, .kd-bruecke.senkt > svg { animation: none; } }
+/* Stadttor statt Brücke (Versuch 25.12., siehe TOR in js/katzendorf.js) */
+.kd-welt[class*=f-] .kd-bruecke.kd-tor, .kd-welt[class*=f-] .kd-bruecke.kd-tor.auf { background: none; box-shadow: none; filter: none; border-radius: 0; z-index: 1; display: block; }
+.kd-tor-bild, .kd-tor-bild i { display: block; position: absolute; font-style: normal; } .kd-tor-bild { inset: 0; } .kd-tor-bild:not(.schraeg)::before { content: ''; position: absolute; left: -4%; right: -4%; bottom: -3%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(50, 28, 10, .42), rgba(50, 28, 10, .2) 62%, transparent); } .kd-tor-bild img { position: absolute; max-width: none; }
+.kd-tor-bild .rahmen { left: 0; top: 0; width: 201px; height: 223px; }
+.kd-tor-bild .blick { left: 67px; top: 87px; width: 69px; height: 90px; background: var(--land); overflow: hidden; } .kd-tor-bild .blick svg { width: 100%; height: 100%; } .kd-tor-bild .blick::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(60, 34, 12, .5), transparent 50%); }
+.kd-tor-bild .fluegel { top: 86px; width: 35px; height: 91px; overflow: hidden; transition: transform .85s cubic-bezier(.55, 0, .3, 1); } .kd-tor-bild .links { left: 66.500px; } .kd-tor-bild .rechts { left: 101px; }
+.kd-tor-bild .fluegel img:first-child { left: 0; top: 0; width: 35px; height: 100px; } .kd-tor-bild .wappen { top: 24px; width: 50px; height: 50px; } .kd-tor-bild .links .wappen { left: 9.700px; } .kd-tor-bild .rechts .wappen { left: -24.800px; }
+.kd-tor-bild.offen .links { transform: translateX(-32px); } .kd-tor-bild.offen .rechts { transform: translateX(32px); }
+.kd-tor-bild .plaetze { left: 27px; top: 44px; width: 150px; height: 31px; display: flex; justify-content: center; align-items: center; gap: 7px; } .kd-tor-bild .plaetze i { position: relative; }
+.plaetze i, .kd-tor-flug i { display: block; width: 27px; height: 27px; box-sizing: border-box; font-style: normal; border-radius: 4px; } .kd-tor-flug { position: absolute; z-index: 5; pointer-events: none; }
+/* fehlt = tiefes Loch im Stein; da = herausstehende Platte aus Elfenbein oder Holz */
+.felder .plaetze i { background: linear-gradient(#5B4C3C, #7E6D58); box-shadow: inset 0 5px 5px rgba(20, 10, 4, .75), inset 3px 0 3px rgba(20, 10, 4, .4), 0 1.500px 0 #F3DFBE; border: 2px solid #4A3826; }
+.felder .plaetze i.da, .kd-tor-flug.felder i { border: 2px solid #3E1E10; box-shadow: 0 3px 0 #3E1E10, 0 5px 4px rgba(40, 20, 8, .4), inset 0 3px 0 rgba(255, 255, 255, .55), inset 0 -3px 0 rgba(60, 30, 10, .18); transform: translateY(-2px); }
+.felder .plaetze i.da.hell, .kd-tor-flug.felder i.hell { background: linear-gradient(135deg, #FFF8E6, #F1DDB6); } .felder .plaetze i.da.dunkel, .kd-tor-flug.felder i.dunkel { background: linear-gradient(90deg, rgba(60, 25, 8, .18) 0 2px, transparent 2px 9px, rgba(60, 25, 8, .15) 9px 11px, transparent 11px 18px, rgba(60, 25, 8, .15) 18px 19px, transparent 19px), linear-gradient(135deg, #B8733E, #8F5128); }
+.kd-tor.wackeln .plaetze i:not(.da) { animation: kd-puls .5s 2; }
+.kd-welt[class*=f-] .kd-bruecke.kd-tor.jetzt { animation: none; }
+/* schräges Torhaus im Querformat: Tür und Felder liegen in derselben Schräge wie die gemalte Front */
+.schraeg .rahmen { width: 260px; height: 269px; } .schraeg .tuer { left: 75px; top: 103px; width: 67px; height: 111px; overflow: hidden; border-radius: 50% 50% 0 0 / 34% 34% 0 0; transform: skewY(19.3deg); transform-origin: 0 0; } .schraeg .tuer::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 4px 5px rgba(40, 20, 8, .5); }
+.schraeg .fluegel { top: 0; width: 34px; height: 111px; } .schraeg .fluegel.links { left: 0; } .schraeg .fluegel.rechts { left: 33.500px; } .schraeg .fluegel img:first-child { width: 34px; height: 118px; } .schraeg .wappen { top: 38px; width: 46px; height: 46px; } .schraeg .links .wappen { left: 10.500px; } .schraeg .rechts .wappen { left: -23px; }
+.schraeg.offen .links { transform: translateX(-35px); } .schraeg.offen .rechts { transform: translateX(35px); }
+.kd-tor-bild.schraeg .plaetze { left: 35px; top: 53px; width: 137px; height: 28px; gap: 8px; transform: skewY(19.3deg); transform-origin: 0 0; } .schraeg .plaetze i, .kd-tor-flug.schraeg i { width: 23px; height: 23px; } .kd-tor-flug.schraeg i { transform: skewY(19.3deg); }
+.schraeg .b1 { left: -14px; top: 158px; width: 36px; height: 34px; } .schraeg .b2 { left: 228px; top: 232px; width: 36px; height: 36px; }
+.kd-tor-bild .schmuck { left: 54px; top: 10px; height: 66px; transform: translate(-50%, -100%); } .kd-tor-bild .schmuck.seite { left: 150px; } .kd-tor-bild .pf { width: 58px; transform: translate(-50%, -100%); } .kd-tor-bild .p1 { left: 37px; top: 210px; } .kd-tor-bild .p2 { left: 168px; top: 210px; }
+.kd-tor-bild.schraeg .schmuck { left: 125px; top: 35px; height: 60px; } .kd-tor-bild.schraeg .p1 { left: 41px; top: 228px; } .kd-tor-bild.schraeg .p2 { left: 162px; top: 262px; }
+.kd-tor-bild.sofort .fluegel { transition: none; } @media (prefers-reduced-motion: reduce) { .kd-tor-bild .fluegel { transition: none; } }
+
+/* ===== Kapitel 1: gemalte Dinge statt flacher Zeichnungen (Lehrkraft 25.12.), Bilder aus tools/spiel-dinge.py ===== */
+.item.it-fish img, .item.it-wall:not(.it-truemmer) img, .item.it-target img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 .3cqw .25cqw rgba(50, 22, 6, .45)); }
+.item.it-fish img { width: 94%; height: 94%; margin: 3%; } .item.it-target img { width: 92%; height: 92%; margin: 4%; }
+.app[data-kulisse] .sq.m-goal { box-shadow: inset 0 0 0 .5cqw #F2C14B, inset 0 0 0 .75cqw rgba(74, 42, 20, .6); }
+.app .sq.m-park { background-image: url(bilder/ding-stroh.webp?v=1); background-size: 96% 96%; background-position: center; background-repeat: no-repeat; }
+.zaehler-fisch { height: 1.35em; width: auto; vertical-align: -.35em; margin-right: 2px; }
+/* 26.12.: Das Kätzchen beschnuppert den nächsten Stein und tippt ihn mit der Tatze an (js/katzendorf.js neugier) */
+.kd-katze .kd-tatze { position: absolute; left: calc(50% - 32px); bottom: 0; width: 96px; height: 100px; transform-origin: 32px 100%; visibility: hidden; }
+.kd-katze .kd-tatze img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; transform-origin: 32% 98%; }
+.kd-katze.schnuppert > img, .kd-katze.tatzt > img { visibility: hidden; } .kd-katze.schnuppert .kd-tatze img:first-child, .kd-katze.tatzt .kd-tatze img:last-child { visibility: visible; }
+/* 26.12.: Der eingesammelte Fisch war doppelt so groß wie auf dem Brett, weil das Bild keine Größe hatte */
+.bn-holen img { display: block; width: 100%; height: 100%; object-fit: contain; }
