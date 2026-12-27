@@ -12,14 +12,7 @@ window.KAPITEL3 = {
   regelnKurz: 'Schlag alle schwarzen Figuren. Und denk dran: berührt, geführt!',
   stationen: [
     // Lehrkraft 25.12.: neue Stellungen für Bauernschlacht, Springer/Läufer und Könige (docs/MERKLISTE.md); Dame und Türme unverändert
-    { id: 'k3-bauernschlacht', titel: 'Bauernschlacht', gruppe: 'Bauern gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
-      runden: [
-        { fen: '8/1p1p1p2/8/8/8/8/1PPPPPP1/8 w - - 0 1', zufall: 0.35 },
-        { fen: '8/1p1pp1p1/8/8/8/3P3P/PP1PPP2/8 w - - 0 1', zufall: 0.3, intro: 'Etwas schwerer, dieselbe Aufgabe: Hol dir eine Dame und schlag alle Bauern.' },
-        { fen: '8/1pppppp1/8/8/8/8/PPPPPPPP/8 w - - 0 1', zufall: 0.3, intro: 'Jetzt sind es noch mehr Bauern. Dieselbe Aufgabe!' }
-      ],
-      intro: 'Bauern gegen Bauern. Bring einen Bauern auf die letzte Reihe, dort verwandelt er sich, am besten in eine Dame. Dann schlag mit ihr alle schwarzen Bauern!',
-      tipp: 'Lass deine Bauern zusammen laufen: Ein Bauer beschützt den Bauern, der schräg vor ihm steht.' },
+    // Mike 27.12.: erst Dame und Türme gegen Bauern, dann Bauern gegen Bauern
     { id: 'k3-damejagd', titel: 'Die Dame räumt auf', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 140,
       runden: [
         { fen: '8/pp1pp1pp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.65 },
@@ -31,6 +24,14 @@ window.KAPITEL3 = {
       runden: [{ fen: '8/pppppppp/8/8/8/8/8/R6R w - - 0 1', zufall: 0.65 }],
       intro: 'Zwei Türme gegen acht Bauern. Auf einer Reihe oder Linie schützen sich die Türme gegenseitig, wenn nichts dazwischensteht.',
       tipp: 'Stell einen Turm hinter die Bauern. Von dort schlägt er sie, ohne geschlagen zu werden.' },
+    { id: 'k3-bauernschlacht', titel: 'Bauernschlacht', gruppe: 'Bauern gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
+      runden: [
+        { fen: '8/1p1p1p2/8/8/8/8/1PPPPPP1/8 w - - 0 1', zufall: 0.35 },
+        { fen: '8/1p1pp1p1/8/8/8/3P3P/PP1PPP2/8 w - - 0 1', zufall: 0.3, intro: 'Etwas schwerer, dieselbe Aufgabe: Hol dir eine Dame und schlag alle Bauern.' },
+        { fen: '8/1pppppp1/8/8/8/8/PPPPPPPP/8 w - - 0 1', zufall: 0.3, intro: 'Jetzt sind es noch mehr Bauern. Dieselbe Aufgabe!' }
+      ],
+      intro: 'Bauern gegen Bauern. Bring einen Bauern auf die letzte Reihe, dort verwandelt er sich, am besten in eine Dame. Dann schlag mit ihr alle schwarzen Bauern!',
+      tipp: 'Lass deine Bauern zusammen laufen: Ein Bauer beschützt den Bauern, der schräg vor ihm steht.' },
     { id: 'k3-springer', titel: 'Springer, Läufer, Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [
         { fen: '8/1pp2pp1/8/p6p/8/B4N2/PPPPPPPP/8 w - - 0 1', zufall: 0.3 },
@@ -43,13 +44,14 @@ window.KAPITEL3 = {
       regeln: 'Jetzt sind die Könige dabei! Der König darf nie auf ein Feld ziehen, das angegriffen wird, und nie eine beschützte Figur schlagen. Wird dein König angegriffen, musst du ihn sofort retten. Kann er sich nicht mehr retten, ist die Partie zu Ende. Mehr dazu lernst du am Königshof und im Mattturm. Sonst gewinnt, wer alle gegnerischen Bauern schlägt. Ein Bauer auf der letzten Reihe verwandelt sich.',
       intro: 'Könige und Bauern. Auch dein König kann mitkämpfen und Bauern schnappen!',
       tipp: 'Dein König ist hier eine starke Figur und steht schon vorn: Lauf mit ihm zu den Bauern, aber nie auf ein angegriffenes Feld.' },
-    { id: 'k3-fangen', bonus: true, titel: 'Springer fangen', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', maxZuege: 80,
-      runden: [{ fen: '2n5/8/8/8/8/8/8/R3Q2R w - - 0 1', zufall: 0 }],
-      intro: 'Zwei Türme und die Dame gegen einen schwarzen Springer. Fang ihn! Aber pass auf: Er schlägt jede Figur, die nicht beschützt ist.',
-      tipp: 'Nimm dem Springer die Felder weg, auf die er springen kann, und lass keine Figur ungeschützt in seiner Nähe.' },
-
     { id: 'k3-kick', bonus: true, ohneGold: true, titel: 'Katzenkick', gruppe: 'Freies Spiel', typ: 'katzenkick', sprecher: 'tatze', coords: false,
       intro: 'Anpfiff! Welche Figur spielt den Ball von 1 zu 2?' },
+    // Johannes 26.12.: neues Bonusspiel an der Stelle von „Springer fangen“ (js/torwart.js), freiwillig, nicht nötig für Gold
+    { id: 'k3-torwart', bonus: true, ohneGold: true, titel: 'Tatze im Tor', gruppe: 'Freies Spiel', typ: 'torwart', danach: { id: 'k3-sturm', von: 'tatze', frage: 'Rollentausch! Willst du jetzt stürmen, und ich halte?' }, sprecher: 'tatze', coords: false,
+      intro: 'Du bist im Tor! Schlag die Bauern, wenn sie in deinen Strafraum kommen. Nach jedem Zug laufen alle ein Feld weiter.' },
+    // Johannes 26.12.: Rollentausch (js/sturm.js). Am Tor wählt das Kind aus, dazu fragt Tatze nach dem ersten Spiel im Tor
+    { id: 'k3-sturm', bonus: true, ohneGold: true, titel: 'Du stürmst', gruppe: 'Freies Spiel', typ: 'sturm', sprecher: 'tatze', coords: false,
+      intro: 'Jetzt stürmst du, und ich halte! Bring einen Bauern ins Tor. Auf roten Feldern kann ich dich schlagen.' },
 
     // Alte Stationen (Kleine Bauernschlacht, Schnelle Dame, Bauernjagd, Kleine Armee, Mini-Schach, fünf Bonus-Partien) am 8.12.
     // ersetzt (Entscheidung der Lehrkraft). Prüfung seit 8.12. (Lehrkraft, Vorschlag 1): Könige und alle Bauern gegen den
@@ -63,3 +65,11 @@ window.KAPITEL3 = {
       tipp: 'Bring deinen König nach vorn, aber nie auf ein angegriffenes Feld. Lass deine Bauern zusammen laufen und hol dir eine Dame.' }
   ]
 };
+
+// Johannes 26.12.: „Springer fangen“ aus der Katzenarena genommen, liegt jetzt im Parkplatz (nur im Testmodus sichtbar)
+if (window.PARKPLATZ) window.PARKPLATZ.stationen.push(
+    { id: 'k3-fangen', herkunft: 'bisher Kapitel 3', titel: 'Springer fangen', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', maxZuege: 80,
+      runden: [{ fen: '2n5/8/8/8/8/8/8/R3Q2R w - - 0 1', zufall: 0 }],
+      intro: 'Zwei Türme und die Dame gegen einen schwarzen Springer. Fang ihn! Aber pass auf: Er schlägt jede Figur, die nicht beschützt ist.',
+      tipp: 'Nimm dem Springer die Felder weg, auf die er springen kann, und lass keine Figur ungeschützt in seiner Nähe.' }
+);

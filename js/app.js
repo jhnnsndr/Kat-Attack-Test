@@ -402,7 +402,7 @@
     // aus anderen Orten hat. So passt sein Wandel zu jeder Reihenfolge der Sternorte.
     const spaet = STERN.filter(c => c.id !== chId && kapitelGeschafft(c)).length >= 3;
     // Lehrkraft 23.12.: Bilder ruckelten beim Laden. Jetzt WebP, und alle Bilder einer Szene werden sofort im Voraus geholt.
-    const bildVon = p => `bilder/${p.bild}.webp?v=1`;
+    const bildVon = p => `bilder/${p.bild}.webp?v=${/^k1-thron/.test(p.bild) ? 2 : 1}`;
     // Lehrkraft 24.12.: Das gewählte Kätzchen reagiert auf die Szene, jedes nach seinem Wesen (kz in js/story.js)
     const kzId = variante().id || 'rot', kzBild = z => z.pose === 'sitzt' ? `bilder/kaetzchen-${kzId}.png?v=1` : `bilder/kz-${kzId}-${z.pose}.webp?v=1`;
     const kzHtml = z => { const h = z.h || 56, art = `${z.pose}${z.dreh ? ' dreh' : ''}`;
@@ -861,6 +861,8 @@
       pfeil() { return new Promise(res => { const e = epoch, b = ctx.tray('<button class="btn primary bn-weiter">Weiter</button>').querySelector('button'); b.addEventListener('click', () => { if (e !== epoch || !alive()) return res(false); ctx.tray(null); res(true); }, { once: true }); }); },
       alive() { return alive(); },
       later(fn, ms) { const e = epoch; setTimeout(() => { if (alive() && e === epoch) fn(); }, ms); },
+      // wartet, bis in der Welt des Kapitels die letzte geschlagene Figur versorgt ist; false, wenn die Station inzwischen weg ist
+      async ausklang() { for (let n = 0; n < 60 && welt.nochUnterwegs && welt.nochUnterwegs(); n++) if (!await ctx.wait(60)) return false; return alive(); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
       say(t, kind = '', eigen = '') { const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); if (kind === 'good' && welt.gut) welt.gut(); },
       // Prüfung: ✓ / ✗ je Aufgabe statt Herzen
@@ -952,6 +954,7 @@
         // die Ergebniskarte kommt erst, wenn der ganze Stein geschafft ist.
         const buehneAn = buehne && stars > 0; let fest = null;
         if (buehneAn) {
+          await ctx.ausklang(); if (!alive()) return; // gespeichert ist schon alles
           await buehne.teil(); if (!alive()) return;
           const j = naechsteStufe();
           if (j >= 0 && !goldHtml && !extra.html) {
@@ -1003,8 +1006,9 @@
         }
         // Johannes 26.12.: Nach dem großen Erdbeben rumpelt es noch einmal. „Ja!“ führt ins Nachbeben, „Reicht mir“ zurück auf die Karte
         if (choice === 'Weiter' && st.danach && stars > 0 && !training && !starsOf(st.danach.id)) {
-          for (let n = 0; n < 2; n++) { ctx.shake(); if (!await ctx.wait(420)) return; }
-          const S = window.STIMME, sp = S && S.zu(st.danach.frage, 'mira'), antwort = ctx.overlay(`<div class="intro-dialog"><p class="id-mira"><img src="bilder/${SPRECHER.mira.bild}.png?v=1" alt="${SPRECHER.mira.name}"><span>${st.danach.frage}</span></p></div>`, ['Ja!', 'Reicht mir']);
+          const wer = SPRECHER[st.danach.von] ? st.danach.von : 'mira'; // Johannes 26.12.: in der Arena fragt Tatze, ohne Beben
+          for (let n = 0; n < (st.danach.von ? 0 : 2); n++) { ctx.shake(); if (!await ctx.wait(420)) return; }
+          const S = window.STIMME, sp = S && S.zu(st.danach.frage, wer), antwort = ctx.overlay(`<div class="intro-dialog"><p class="id-${wer}"><img src="bilder/${SPRECHER[wer].bild}.png?v=1" alt="${SPRECHER[wer].name}"><span>${st.danach.frage}</span></p></div>`, ['Ja!', 'Reicht mir']);
           if (sp) S.spiele(sp);
           const ja = await antwort; if (!alive()) return;
           if (ja === 0) { openStation(ci, ch.stationen.findIndex(x => x.id === st.danach.id)); return; }
@@ -1729,7 +1733,7 @@
       pos = to; mice = mice.filter(x => x !== to); b.clearArrows(); draw();
       if (!mice.length) {
         k++;
-        if (k < st.maeuse.length) { ctx.say(W.fertig, 'good'); busy = true; ctx.later(load, 900); }
+        if (k < st.maeuse.length) { ctx.say(W.fertig, 'good'); busy = true; ctx.later(() => ctx.ausklang().then(da => da && load()), 900); }
         else { lost += umsonst; const stars = pfeilDeckel(failed ? 1 : B ? CA_STERNE(lost) : lost === 0 ? 3 : lost <= 2 ? 2 : 1, pfeilIn); ctx.finish(stars, lost ? (B ? window.CatAttack.fehlerText(lost) : `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.`) : 'Kein einziger Fehlversuch!'); }
         return;
       }

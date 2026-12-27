@@ -81,6 +81,8 @@ window.KOMPETENZ = {
   'k3-springer': { f: 'Figurenwahl', kann: 'Du überlegst bei jedem Zug, ob Springer, Läufer oder Bauer ziehen soll.' },
   'k3-koenige': { f: 'Aktiver König', kann: 'Dein König kämpft mit, ohne auf ein angegriffenes Feld zu ziehen.' },
   'k3-fangen': { f: 'Figuren fangen', kann: 'Du fängst eine Figur, indem du ihr die Felder wegnimmst.' },
+  'k3-torwart': { f: 'Felder bewachen', kann: 'Du schlägst Bauern rechtzeitig und stellst dich nie auf ein Feld, das sie angreifen.' },
+  'k3-sturm': { f: 'Bauern führen', kann: 'Du lässt Bauern zusammen laufen und bringst einen durch, auch gegen Turm und Dame.' },
   'k3-kick': { f: 'Passwege', kann: 'Du erkennst, welche Figur den Ball am Hindernis vorbei zum Ziel spielen kann.' },
   'k3-baron': { f: 'Könige und Bauern', kann: 'Du gewinnst mit König und Bauern gegen Tatze und denkst dabei an ihre Züge.' },
   // Kapitel 4
@@ -214,7 +216,7 @@ window.ABZEICHEN = [
   { id: 'faenger', icon: '🪤', name: 'Kluger Fänger', text: 'Du schlägst mit jeder Figur, auch mit dem König.', stationen: ['k2-schlagen', 'k2-schlagen-laeufer', 'k2-schlagen-dame', 'k2-koenig', 'k2-schlagen-springer', 'k2-schlagen-bauer'] }, // Vorsicht 1/2 im Parkplatz (9.12.)
   { id: 'verteidigung', icon: '🛡️', name: 'Meister der Verteidigung', text: 'Du beschützt deine Figuren und deinen König.', stationen: ['k4-flieht', 'k4-schlagen', 'k4-dazwischen'] }, // Beschützt/In Sicherheit im Parkplatz (9.12.)
   { id: 'tausch', icon: '⚖️', name: 'Tauschprofi', text: 'Du weißt, was eine Figur wert ist und ob ein Tausch sich lohnt.', stationen: ['k2-werte', 'k2-tausch'] },
-  { id: 'arena', icon: '🏟️', name: 'Arenakämpfer', text: 'Du gewinnst die Mini-Partien der Arena.', stationen: ['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-fangen'] },
+  { id: 'arena', icon: '🏟️', name: 'Arenakämpfer', text: 'Du gewinnst die Mini-Partien der Arena.', stationen: ['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige'] },
   { id: 'schach', icon: '⚔️', name: 'Schachgeber', text: 'Du gibst sicheres Schach.', stationen: ['k4-geben0', 'k4-geben1'] },
   { id: 'matt', icon: '👑', name: 'Mattmeister', text: 'Du kennst die wichtigsten Mattbilder.', stationen: ['k5-grundreihe', 'k5-todeskuss', 'k5-treppe'] },
   { id: 'treppe', icon: '🪜', name: 'Treppenbauer', text: 'Du setzt mit zwei Türmen matt, Stufe für Stufe.', stationen: ['kt-treppe', 'kt-gefahr', 'kt-boss'] },
